@@ -42,6 +42,7 @@
   let frame=0, range=1, trackTop=0, time=0, active=-1, step=-1;
   let monitor=null, sequence=null, triedMedia=false, broken=false, activeSheet=null, restoreY=null, frozenY=null;
   let playhead=0, goal=0, lastTick=0, painted=-1, movieFrame=0, jump=false;
+  let lastScrollAt=0, sparseTouch=false;
   let roleRestore=null;
   const reducedView = () => reduced.matches || navigator.connection?.saveData;
   reduced.addEventListener?.('change',()=>location.reload());
@@ -196,11 +197,12 @@
     const dt=lastTick ? clamp(now-lastTick,1,50) : 16;
     const distance=goal-playhead;
     // Smooth wheel notches. A navigation link or scrollbar jump reaches its destination directly.
-    if (nativeTouch.matches || jump || Math.abs(distance)>3 || Math.abs(distance)<.015) playhead=goal;
+    const touch=nativeTouch.matches;
+    if ((touch && !sparseTouch) || jump || Math.abs(distance)>3 || Math.abs(distance)<.015) playhead=goal;
     else {
-      // A discrete wheel tick eases over several paints. Cap its trailing
-      // distance at six film frames even during a fast stream of ticks.
-      const remainder=Math.min(6/25,Math.abs(distance)*Math.exp(-dt/32));
+      // Fill the gap between sparse input samples without delaying continuous touch.
+      // The trailing distance stays under three frames on touch and six on wheels.
+      const remainder=Math.min((touch?3:6)/25,Math.abs(distance)*Math.exp(-dt/(touch?20:32)));
       playhead=goal-Math.sign(distance)*remainder;
     }
     jump=false;
@@ -273,7 +275,12 @@
   dialog.addEventListener('click',e=>{if(e.target===dialog&&e.clientX<dialog.getBoundingClientRect().left)closeReader()});
   window.addEventListener('popstate',()=>route(hash()));
   window.addEventListener('hashchange',()=>{if(hash() && !dialog.open && !stages.some(s=>s.id===hash()))route(hash())});
-  window.addEventListener('scroll',queue,{passive:true});
+  window.addEventListener('scroll',event=>{
+    const at=event.timeStamp||performance.now();
+    sparseTouch=at-lastScrollAt>26;
+    lastScrollAt=at;
+    queue();
+  },{passive:true});
   // At the last pose a separate, deliberate gesture can start a new visit.
   // Inertial events from the gesture that brought the visitor here leave the contact links in place.
   let lastWheel=-Infinity, touchAtEnd=null, replayTail=false, tailTimer=0, wheelGate=false;
