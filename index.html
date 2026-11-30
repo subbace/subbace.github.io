@@ -6,11 +6,9 @@
   <title>Subba Cecchetto — Quantitative Research &amp; Digital Projects</title>
   <meta name="description" content="Explore Subba Cecchetto’s work in quantitative finance, research software, interactive design and visual storytelling. Six selected projects, professional background and contact.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="assets/film/entrance.webp" as="image">
-  <link rel="stylesheet" href="styles.css?frames=1">
-  <script defer src="assets/film/scroll/manifest.js"></script>
-  <script defer src="frames.js"></script>
-  <script defer src="monitor.js?frames=1"></script><script defer src="site.js?frames=2"></script>
+  <link rel="preload" href="assets/film/locked/well.webp" as="image" imagesrcset="assets/film/locked/well.webp 1920w, assets/film/locked/well-1440.webp 2560w, assets/film/locked/well-4k.webp 3840w" imagesizes="100vw">
+  <link rel="stylesheet" href="styles.css?locked=1">
+  <script defer src="playback.js"></script><script defer src="travel.js"></script><script defer src="monitor.js?locked=1"></script><script defer src="site.js?locked=1"></script>
 </head>
 <body>
   <a class="skip" href="#work">Skip to selected work</a>
@@ -24,9 +22,10 @@
       <div class="stage">
         <div class="screen-space" aria-hidden="true">
           <div class="film-layer">
-            <img class="entrance-still" src="assets/film/entrance.webp" alt="" fetchpriority="high" decoding="async">
-            <video class="film" playsinline muted preload="none" disablepictureinpicture tabindex="-1"></video>
-            <canvas class="film-frames" hidden></canvas>
+            <img class="entrance-still" src="assets/film/locked/well.webp" srcset="assets/film/locked/well.webp 1920w, assets/film/locked/well-1440.webp 2560w, assets/film/locked/well-4k.webp 3840w" sizes="100vw" alt="" fetchpriority="high" decoding="async">
+            <img class="locked-portrait" src="assets/film/locked/gallery.webp" srcset="assets/film/locked/gallery.webp 1920w, assets/film/locked/gallery-1440.webp 2560w, assets/film/locked/gallery-4k.webp 3840w" sizes="100vw" alt="" fetchpriority="high" decoding="async" hidden>
+            <video class="travel-film" data-src="assets/film/locked/arrival.mp4" playsinline muted preload="none" disablepictureinpicture tabindex="-1" hidden></video>
+            <video class="travel-film" data-src="assets/film/locked/departure.mp4" playsinline muted preload="none" disablepictureinpicture tabindex="-1" hidden></video>
           </div>
           <div class="film-shade"></div>
         </div>
@@ -45,7 +44,7 @@
         </div>
         <div class="closing" hidden><p class="kicker"><span class="light-rule"></span>End of the visit</p><h2>Let’s <em>talk.</em></h2>
           <p class="lead">Open to opportunities in finance, risk and analytics.</p>
-          <div class="closing-actions"><a class="hero-action" href="#contact">Get in touch <span aria-hidden="true">↗</span></a><a class="plain-link" href="Subba_Cecchetto_Portfolio.pdf" download>Portfolio PDF ↓</a></div>
+          <div class="closing-actions"><a class="hero-action" href="#contact">Get in touch <span aria-hidden="true">↗</span></a><a class="plain-link" href="Subba_Cecchetto_Portfolio.pdf?v=472a773f" download>Portfolio PDF ↓</a></div>
         </div>
         <div class="stage-foot">
           <a class="scroll-link" href="#work" id="travel-next"><span class="scroll-icon" aria-hidden="true">↓</span><span class="scroll-label">Scroll to explore</span></a>
@@ -76,15 +75,15 @@
           <p>Based in Veneto, Italy. Italian native speaker, English C1. Interested in junior roles in financial analysis, portfolio analytics, risk and model validation.</p>
         </div><img src="assets/profile.webp" width="360" height="360" loading="lazy" alt="Subba Cecchetto in a dark suit and tie"></div>
         <h3>Experience</h3><dl class="record"><div><dt>Jun–Sep 2026</dt><dd><strong>Financial Advisory Intern</strong><span>Fideuram – Intesa Sanpaolo Private Banking</span><p>Portfolio research, investment-product analysis and analytical material for advisory proposals.</p></dd></div><div><dt>2023–2025</dt><dd><strong>Project Manager, International Business Development</strong><span>Ukraine Chamber of Commerce in Italy</span><p>Research-driven initiatives and coordination with companies, investors and project stakeholders.</p></dd></div></dl>
-        <h3>Education</h3><dl class="record"><div><dt>2024–2026</dt><dd><strong>Quantitative Finance and Risk Management</strong><span>Ca’ Foscari University of Venice</span></dd></div><div><dt>2020–2023</dt><dd><strong>Bachelor’s in Digital Management</strong><span>Ca’ Foscari University of Venice / H-FARM College</span></dd></div></dl>
+        <h3>Education</h3><dl class="record"><div><dt>2024–2026</dt><dd><strong>Economics, Finance and Sustainability</strong><span>Master’s degree · Ca’ Foscari University of Venice</span><p>Curriculum in Quantitative Finance and Risk Management.</p></dd></div><div><dt>2020–2023</dt><dd><strong>Bachelor’s in Digital Management</strong><span>Ca’ Foscari University of Venice / H-FARM College</span></dd></div></dl>
         <p class="workflow-note">Research and coding workflows use AI assistance with documented checks. The case studies identify the scope, evidence and limits of each project.</p>
-        <a class="hero-action" href="Subba_Cecchetto_Portfolio.pdf" download>Download portfolio PDF <span aria-hidden="true">↓</span></a>
+        <a class="hero-action" href="Subba_Cecchetto_Portfolio.pdf?v=472a773f" download>Download portfolio PDF <span aria-hidden="true">↓</span></a>
       </section>
       <section id="contact" class="read-section" aria-labelledby="contact-title">
         <p class="kicker"><span class="light-rule"></span>Contact</p><h2 id="contact-title">Let’s <em>talk.</em></h2>
         <p class="profile-intro">For roles in finance, risk and analytics, or a conversation about the work.</p>
         <a class="email" href="mailto:subba.cecchetto12@gmail.com">subba.cecchetto12@gmail.com <span aria-hidden="true">↗</span></a>
-        <div class="contact-list"><a href="https://www.linkedin.com/in/subba-cecchetto-a72780216">LinkedIn ↗</a><a href="https://github.com/subbace">GitHub ↗</a><a href="Subba_Cecchetto_Portfolio.pdf" download>Portfolio PDF ↓</a></div>
+        <div class="contact-list"><a href="https://www.linkedin.com/in/subba-cecchetto-a72780216">LinkedIn ↗</a><a href="https://github.com/subbace">GitHub ↗</a><a href="Subba_Cecchetto_Portfolio.pdf?v=472a773f" download>Portfolio PDF ↓</a></div>
       </section>
     </div>
   </main>

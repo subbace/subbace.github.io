@@ -2,10 +2,7 @@
 (() => {
   const track = document.querySelector('.track');
   const stage = track.querySelector('.stage');
-  const video = stage.querySelector('video');
-  const picture = stage.querySelector('.film-frames');
   const layer = stage.querySelector('.film-layer');
-  const still = stage.querySelector('.entrance-still');
   const opening = stage.querySelector('.opening');
   const closing = stage.querySelector('.closing');
   const display = stage.querySelector('.stage-gallery');
@@ -26,10 +23,12 @@
   const sheets = Array.from(reading.querySelectorAll('.read-section'));
   const closeButton = dialog.querySelector('.close-reader');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const narrow = matchMedia('(max-width:760px)');
+  const narrow = matchMedia('(max-width:760px), (max-width:1100px) and (max-aspect-ratio:1/1)');
   const nativeTouch = matchMedia('(pointer:coarse)');
+  const retinaArt=window.innerWidth*(window.devicePixelRatio || 1)>2150 || window.PortfolioPlayback?.requestUHD;
   const works = Array.from(document.querySelectorAll('.work-list li'), item => ({
-    id: item.id, image: item.dataset.image, category: item.dataset.category,
+    id: item.id, image: retinaArt ? item.dataset.image.replace('work/','work/retina/') : item.dataset.image,
+    original: item.dataset.image, category: item.dataset.category,
     title: item.querySelector('strong').textContent, description: item.dataset.description,
     href: item.querySelector('a').getAttribute('href')
   }));
@@ -40,8 +39,8 @@
   const ramp = (n,a,b) => {const t=clamp((n-a)/(b-a));return t*t*(3-2*t)};
   const hash = () => window.location.hash.slice(1);
   let frame=0, range=1, trackTop=0, time=0, active=-1, step=-1;
-  let monitor=null, sequence=null, triedMedia=false, broken=false, activeSheet=null, restoreY=null, frozenY=null;
-  let playhead=0, goal=0, lastTick=0, painted=-1, movieFrame=0, jump=false;
+  let monitor=null, activeSheet=null, restoreY=null, frozenY=null;
+  let playhead=0, goal=0, lastTick=0, painted=-1, jump=false;
   let lastScrollAt=0, sparseTouch=false;
   let roleRestore=null;
   const reducedView = () => reduced.matches || navigator.connection?.saveData;
@@ -51,6 +50,8 @@
     document.querySelector('.scroll-label').textContent='Explore projects';
     return;
   }
+  if (!window.createPortfolioCamera || !layer.querySelector('.locked-portrait')) return;
+  const camera=window.createPortfolioCamera(layer);
   document.documentElement.classList.add('cinema');
   chapterNav.hidden=false;
   stages.forEach((item,i) => {
@@ -63,7 +64,10 @@
   const jumps=Array.from(chapterNav.querySelectorAll('nav a'));
   dialog.querySelector('.sheet-content').append(reading);
   window.history.scrollRestoration='manual';
-  glassImage.addEventListener('error',()=>{glassImage.hidden=true});
+  glassImage.addEventListener('error',()=>{
+    if (active>=0 && glassImage.getAttribute('src')!==works[active].original) glassImage.src=works[active].original;
+    else glassImage.hidden=true;
+  });
   glassImage.addEventListener('load',()=>{glassImage.hidden=false});
 
   function measure() {
@@ -77,39 +81,6 @@
     window.scrollTo({top,behavior:smooth?'smooth':'instant'});
     queue();
   }
-  function loadMedia() {
-    if (triedMedia || broken) return;
-    triedMedia=true;
-    video.preload='auto';
-    video.src='assets/film/'+(narrow.matches?'portfolio-mobile.mp4':'portfolio.mp4');
-    video.load();
-  }
-  function seek(t) {
-    if (broken || !Number.isFinite(video.duration) || video.seeking) return;
-    const target=Math.min(t,Math.max(0,video.duration-.045));
-    if (Math.abs(video.currentTime-target)>.024) {
-      try {video.currentTime=target} catch (_) { /* A later data event retries. */ }
-    }
-  }
-  function updateMedia() {
-    if (!video.seeking && video.readyState>=2) {
-      movieFrame=Math.min(799,Math.round(video.currentTime*25));
-      picture.hidden=true;
-      layer.classList.add('ready');
-    }
-    queue();
-  }
-  video.addEventListener('loadedmetadata',updateMedia);
-  video.addEventListener('loadeddata',updateMedia);
-  video.addEventListener('seeked',updateMedia);
-  video.addEventListener('error',()=>{
-    broken=true;
-    picture.hidden=true;
-    painted=-1;
-    layer.classList.remove('ready');
-    queue();
-  });
-
   const values = new Map();
   function styleValue(element,name,value) {
     if (values.get(name)===value) return;
@@ -121,38 +92,36 @@
       monitor=PortfolioMonitor.create(glass.querySelector('canvas'),works.map(item=>item.image),index);
     }
   }
-  function updateProject(index,pose) {
-    const w=works[index];
+  function updateProject(index, elapsed) {
+    const work=works[index];
     if (active!==index) {
       active=index;
       projectNo.textContent=String(index+1).padStart(2,'0')+' / 06';
-      kind.textContent=w.category;title.textContent=w.title;
-      description.textContent=w.description;caseLink.href=w.href;
-      glassImage.src=w.image;
+      kind.textContent=work.category;
+      title.textContent=work.title;
+      description.textContent=work.description;
+      caseLink.href=work.href;
+      glassImage.src=work.image;
+      prepareMonitor(index);
+      monitor?.update(index,.5);
     }
-    prepareMonitor(index);
-    // The right hand moves sideways on poses 17–26, then returns to rest.
-    // The previous monitor clears during the lift before the next lateral stroke.
-    const arrival=ramp(pose,16,26);
-    const leave=index===5 ? ramp(pose,87,99) : ramp(pose,104,116);
-    const phase=leave>0 ? .8+.2*leave : arrival<1 ? .16*arrival : .5;
-    monitor?.update(index,phase);
-    styleValue(glass,'opacity',Math.min(ramp(pose,16,21),1-leave).toFixed(3));
-    const x=(1-arrival)*42-leave*37;
-    const y=(1-arrival)*(narrow.matches?35:12);
-    const scale=1-.12*(1-arrival)-.06*leave;
-    styleValue(glass,'transform','translate3d('+x.toFixed(2)+'%,'+y.toFixed(2)+'%,0) scale('+scale.toFixed(3)+')');
-    styleValue(display,'--caption-alpha',Math.min(ramp(pose,17,27),1-leave).toFixed(3));
+    const arrival=ramp(elapsed,0,.68);
+    const leave=ramp(elapsed,3.54,4);
+    const opacity=Math.min(ramp(elapsed,0,.32),1-leave);
+    const x=(1-arrival)*37-leave*29;
+    const turn=(1-arrival)*-12+leave*8;
+    styleValue(glass,'opacity',opacity.toFixed(3));
+    styleValue(glass,'transform','perspective(1100px) translate3d('+x.toFixed(2)+'%,0,0) rotateY('+turn.toFixed(2)+'deg)');
+    styleValue(display,'--caption-alpha',Math.min(ramp(elapsed,.08,.56),1-leave).toFixed(3));
   }
-  function updateScene(filmFrame) {
-    time=filmFrame/25;
-    const firstSwipe=117;
-    const isWork=filmFrame>=firstSwipe && filmFrame<700;
-    const ended=time>=30.85;
-    const spot=isWork?Math.floor((filmFrame-firstSwipe)/100):-1;
-    const newStep=isWork?spot+1:time>=28?7:0;
-    const entranceAlpha=1-ramp(time,.25,1.65);
-    const exitAlpha=ramp(time,30.85,31.72);
+  function updateScene(t) {
+    time=t;
+    const isWork=t>=4 && t<28;
+    const spot=isWork?Math.min(5,Math.floor((t-4)/4)):-1;
+    const ended=t>=30.85;
+    const newStep=isWork?spot+1:t>=28?7:0;
+    const entranceAlpha=1-ramp(t,.25,1.65);
+    const exitAlpha=ramp(t,30.85,31.72);
     const view=isWork?'work':ended?'return':'tunnel';
     if(stage.dataset.view!==view) stage.dataset.view=view;
     styleValue(opening,'--open-alpha',entranceAlpha.toFixed(3));
@@ -164,19 +133,15 @@
     }
     if(closing.hidden===ended) closing.hidden=!ended;
     if(display.hidden===isWork) display.hidden=!isWork;
-    const centerShift=16*(1-ramp(time,.10,3.8))+9*ramp(time,2.0,4.7)*(1-ramp(time,27.7,30))+16*ramp(time,29,32);
-    if (!narrow.matches) styleValue(layer,'--film-x',centerShift.toFixed(2)+'%');
-    const mobileView=ramp(time,2.1,4.75)*(1-ramp(time,27.72,31.2));
+    // At depth 1 the subject and framing are fixed for the entire exhibition.
+    const depth=t<4 ? t/4 : t<=28 ? 1 : clamp((32-t)/4);
+    camera.draw(depth);
+    const framing=ramp(depth,0,1);
     if (narrow.matches) {
-      styleValue(layer,'--mobile-film-shift',(mobileView*37.5).toFixed(2)+'%');
-      styleValue(layer,'--mobile-film-scale',(1-mobileView*.1875).toFixed(4));
-    }
-    if (broken) {
-      const fallback=isWork?'assets/film/portrait.webp':'assets/film/entrance.webp';
-      if (still.getAttribute('src')!==fallback) still.src=fallback;
-    }
-    if (isWork) updateProject(spot,filmFrame-(100+spot*100));
-    else if (!monitor && time>1.8 && time<4.7) prepareMonitor(0);
+      styleValue(layer,'--mobile-film-top',(framing*24).toFixed(2)+'%');
+      styleValue(layer,'--mobile-film-height',(64-framing*12).toFixed(2)+'%');
+    } else styleValue(layer,'--art-left',(16+framing*11).toFixed(2)+'%');
+    if (isWork) updateProject(spot,t-4-spot*4);
     if (newStep!==step) {
       step=newStep;
       count.textContent='Scene '+String(step+1).padStart(2,'0')+' / 08';
@@ -198,24 +163,16 @@
     const distance=goal-playhead;
     // Smooth wheel notches. A navigation link or scrollbar jump reaches its destination directly.
     const touch=nativeTouch.matches;
-    if ((touch && !sparseTouch) || jump || Math.abs(distance)>3 || Math.abs(distance)<.015) playhead=goal;
+    const fillRefreshGap=touch && window.PortfolioPlayback.hz>=90 && time>=4 && time<28;
+    if ((touch && !sparseTouch && !fillRefreshGap) || jump || Math.abs(distance)>3 || Math.abs(distance)<.004) playhead=goal;
     else {
       // Fill the gap between sparse input samples without delaying continuous touch.
       // The trailing distance stays under three frames on touch and six on wheels.
-      const remainder=Math.min((touch?3:6)/25,Math.abs(distance)*Math.exp(-dt/(touch?20:32)));
+      const remainder=Math.min((touch?3:6)/25,Math.abs(distance)*Math.exp(-dt/(fillRefreshGap?12:touch?20:32)));
       playhead=goal-Math.sign(distance)*remainder;
     }
     jump=false;
-    const targetFrame=clamp(Math.round(playhead*25),0,799);
-    let drawn=targetFrame;
-    if (sequence) {
-      drawn=sequence.draw(targetFrame);
-    } else if (!broken) {
-      if (targetFrame>0) loadMedia();
-      seek(playhead);
-      drawn=movieFrame;
-    }
-    if (drawn!==painted) { updateScene(drawn); painted=drawn; }
+    if (playhead!==painted) { updateScene(playhead); painted=playhead; }
     syncReplayWheel();
     if (Math.abs(goal-playhead)>.0001) { lastTick=now; queue(); }
     else lastTick=0;
@@ -325,13 +282,11 @@
   window.addEventListener('pagehide',()=>{
     try{sessionStorage.setItem('sc-visit-position',JSON.stringify({href:location.href,time}))}catch(_){}
   });
-  sequence=window.PortfolioSequence?.(picture,narrow.matches,queue,()=>{
-    movieFrame=picture.portfolioFrame || 0;
-    sequence=null;
-    loadMedia();
-    queue();
-  });
-  const warmMonitor=()=>prepareMonitor(Math.max(0,works.findIndex(work=>work.id===hash())));
+  const warmMonitor=()=>{
+    prepareMonitor(Math.max(0,works.findIndex(work=>work.id===hash())));
+    window.PortfolioPlayback.select();
+    if (!hash() && time<4) camera.preload();
+  };
   if ('requestIdleCallback' in window) window.requestIdleCallback(warmMonitor,{timeout:1500});
   else window.setTimeout(warmMonitor,350);
   measure();

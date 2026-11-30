@@ -20,7 +20,7 @@
       float pitch = 0.055;
       float ry = cos(pitch) * y - sin(pitch) * rz;
       float depth = 1.0 - (sin(pitch) * y + cos(pitch) * rz) / 4.0;
-      float scale = min(0.83, viewportRatio * 0.83 / 1.77778);
+      float scale = min(0.95, viewportRatio * 0.95 / 1.77778);
       vec2 fit = vec2(scale * 1.77778 / viewportRatio, scale * 1.77778);
       gl_Position = vec4(vec2(rx + 0.12 * swipe, ry) * fit, 0.0, depth);
       side = sin(arc + yaw);
@@ -190,7 +190,7 @@
       sizeDirty = false;
       const w = canvas.clientWidth, h = canvas.clientHeight;
       if (!w || !h) { width = height = 0; return; }
-      const density = Math.min(window.devicePixelRatio || 1, 1.5, 2048 / Math.max(w, h));
+      const density = Math.min(window.devicePixelRatio || 1, 3, 2048 / Math.max(w, h));
       const nextWidth = Math.max(1, Math.round(w * density)), nextHeight = Math.max(1, Math.round(h * density));
       if (width === nextWidth && height === nextHeight) return;
       width = nextWidth;
@@ -242,7 +242,7 @@
         ["viewportRatio", "imageRatio", "feather", "swipe"].forEach(name => {
           uniforms[name] = gl.getUniformLocation(program, name);
         });
-        maxTexture = Math.min(2048, gl.getParameter(gl.MAX_TEXTURE_SIZE));
+        maxTexture = Math.min(4096, gl.getParameter(gl.MAX_TEXTURE_SIZE));
         load(index);
         load(index + 1);
         load(index - 1);

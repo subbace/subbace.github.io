@@ -10,11 +10,12 @@ Serve this directory over HTTP for the WebGL curved monitors. For example, run `
 
 - `index.html` contains the home, chapter metadata and recruiter information. Each chapter’s HTML summary supplies the projected monitor and its case link.
 - `cases.html` contains the project evidence, scope, limitations and external demo links.
-- `site.js` maps native scroll to the displayed frame. After the four-second descent each gesture occupies a four-second slot. The monitor enters during poses 17–26 of the gesture, alongside the sideways motion of the hand. Links to chapters jump directly to their reading pose.
-- `frames.js` draws the scene from the image sheets under `assets/film/scroll/`. The manifest maps 800 positions to 158 distinct images. A small preview covers the complete sequence while the nearby mobile or desktop sheets load. Direction changes and the return trip reuse the same images.
+- `site.js` ties the six project monitors to native scrolling. Links to the chapters jump directly to their reading positions.
+- `travel.js` handles the short camera journey in both directions. The original source is Full HD at 25 fps. The first 3.88 seconds of the optional high-frame-rate approach use motion-compensated interpolation. The last 1.08 seconds preserve the photographed hand poses at their original cadence. The order is reversed on departure.
+- `playback.js` selects a clip based on display resolution and refresh rate, browser decoding capabilities and connection information when available. It supports Full HD and upscaled UHD at 25, 60 or 120 fps. The gallery uses a single still in Full HD, QHD or UHD. The camera, subject and extended hand remain fixed throughout all six projects. The monitors follow the browser’s display clock.
 - `monitor.js` renders the curved surfaces with WebGL. Each has an HTML image fallback.
-- `assets/film/` also contains the desktop and mobile MP4s for browsers that cannot draw the image sequence, and two stills. The gallery uses the six project images in `assets/work/`.
-- `Subba_Cecchetto_Portfolio.pdf` is the established professional portfolio in English. Local font distributions and SIL Open Font License texts are in `assets/fonts/`.
+- `assets/film/locked/` holds the camera clips and the two still photographs. Each project uses its own artwork from `assets/work/` and higher-density illustrations from `assets/work/retina/`. The earlier sequence assets remain accessible for existing links.
+- `Subba_Cecchetto_Portfolio.pdf` is the seven-page professional dossier in English, with six cases, research figures and a linked bibliography of project evidence. The font distributions and licences used by the site are in `assets/fonts/`.
 
 ## Public research demos
 

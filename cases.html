@@ -15,7 +15,7 @@
   <header class="masthead">
     <div class="bar container">
       <a class="author" href="index.html"><span class="mark" aria-hidden="true"></span>Subba Cecchetto</a>
-      <nav class="top-links" aria-label="Portfolio"><a href="Subba_Cecchetto_Portfolio.pdf">Portfolio PDF</a><a href="index.html#contact">Contact</a></nav>
+      <nav class="top-links" aria-label="Portfolio"><a href="Subba_Cecchetto_Portfolio.pdf?v=472a773f">Portfolio PDF</a><a href="index.html#contact">Contact</a></nav>
     </div>
   </header>
   <main class="container" id="work">
@@ -29,11 +29,11 @@
       <header class="case-head">
         <p class="discipline">Quantitative research</p>
         <h2 id="masters-research-title">Market regimes and robust hedging</h2>
-        <p class="metadata">Master’s thesis · Ca’ Foscari University of Venice · 2026</p>
+        <p class="metadata">Master’s thesis · Ca’ Foscari University of Venice · Academic year 2025/2026</p>
       </header>
       <div class="case-body">
         <figure>
-          <img src="assets/work/hedging.webp" width="1200" height="750" loading="eager" decoding="async" alt="Two simulated price series share the same starting point and diverge over the first 500 steps under different liquidity settings.">
+          <img src="assets/work/hedging.webp" srcset="assets/work/hedging.webp 1200w, assets/work/retina/hedging.webp 2400w" sizes="(max-width: 760px) 90vw, 55vw" width="1200" height="750" loading="eager" decoding="async" alt="Two simulated price series share the same starting point and diverge over the first 500 steps under different liquidity settings.">
           <figcaption>First 500 transitions from the two synthetic paths in the public demo. Both runs use the same disclosed seed.</figcaption>
         </figure>
         <div class="prose">
@@ -42,10 +42,11 @@
           <details>
             <summary>Experiment design and reproducibility</summary>
             <p>I built agent-based simulations and evaluated PyTorch hedging policies on 100 fresh stress paths across ten seeds per neural family. The historical comparison used synthetic options on observed SPY prices. Those windows have been inspected and cannot serve as a fresh model-selection sample.</p>
-            <p>The public experiment preserves the agent-based simulator and causal delta hedge. It covers two synthetic regimes and eight overlapping option windows. Eight tests and a numerical reference comparison passed in the documented Windows environment. The full neural training and weights remain outside the release.</p>
+            <p>My thesis was deposited under the title <cite>Evaluating Deep Hedging under Endogenous Liquidity and Distribution Shift</cite>. The public software experiment preserves the agent-based simulator and causal delta hedge. It covers two synthetic regimes and eight overlapping option windows. Eight tests and a numerical reference comparison passed in the documented Windows environment. The full neural training and weights remain outside the release.</p>
           </details>
           <div class="actions">
             <a class="source" href="https://github.com/subbace/abm-liquidity-hedging-demo">Reproduce the hedging experiment <span aria-hidden="true">↗</span></a>
+            <a href="https://unitesi.unive.it/handle/20.500.14247/31064">University record and abstract <span aria-hidden="true">↗</span></a>
             <a href="index.html#masters-research">Return to this monitor</a>
           </div>
         </div>
@@ -60,7 +61,7 @@
       </header>
       <div class="case-body">
         <figure>
-          <img src="assets/work/besties.webp" width="1200" height="750" loading="lazy" decoding="async" alt="Besties onboarding in Italian, with a blank name field and language selector beside an illustrated digital companion.">
+          <img src="assets/work/besties.webp" srcset="assets/work/besties.webp 1200w, assets/work/retina/besties.webp 2400w" sizes="(max-width: 760px) 90vw, 55vw" width="1200" height="750" loading="lazy" decoding="async" alt="Besties onboarding in Italian, with a blank name field and language selector beside an illustrated digital companion.">
           <figcaption>First-run onboarding from the local build. The name field is empty.</figcaption>
         </figure>
         <div class="prose">
@@ -87,7 +88,7 @@
       </header>
       <div class="case-body">
         <figure>
-          <img src="assets/work/allocation.webp" width="1200" height="750" loading="lazy" decoding="async" alt="Selected synthetic allocation with four weights, 10 percent in asset A, 50 in B, 10 in C and 30 in D.">
+          <img src="assets/work/allocation.webp" srcset="assets/work/allocation.webp 1200w, assets/work/retina/allocation.webp 2400w" sizes="(max-width: 760px) 90vw, 55vw" width="1200" height="750" loading="lazy" decoding="async" alt="Selected synthetic allocation with four weights, 10 percent in asset A, 50 in B, 10 in C and 30 in D.">
           <figcaption>Independent synthetic demo. The selected allocation is one of 75 feasible four-asset mixes.</figcaption>
         </figure>
         <div class="prose">
@@ -114,7 +115,7 @@
       </header>
       <div class="case-body">
         <figure>
-          <img src="assets/work/campo.webp" width="1200" height="750" loading="lazy" decoding="async" alt="Caldera scene render with a suspended stack of thin metal rings rising above a circular plinth.">
+          <img src="assets/work/campo.webp" srcset="assets/work/campo.webp 1200w, assets/work/retina/campo.webp 2400w" sizes="(max-width: 760px) 90vw, 55vw" width="1200" height="750" loading="lazy" decoding="async" alt="Caldera scene render with a suspended stack of thin metal rings rising above a circular plinth.">
           <figcaption>Caldera, the passage. Render from the local implementation, with staging inspired by Igloo.</figcaption>
         </figure>
         <div class="prose">
@@ -141,7 +142,7 @@
       </header>
       <div class="case-body">
         <figure>
-          <img src="assets/work/replay.webp" width="1200" height="750" loading="lazy" decoding="async" alt="Cash ledger with four states, from 1.000 BTC initially to 0.979 after buying an option, 0.978 after selling a future and 0.976 at expiry.">
+          <img src="assets/work/replay.webp" srcset="assets/work/replay.webp 1200w, assets/work/retina/replay.webp 2400w" sizes="(max-width: 760px) 90vw, 55vw" width="1200" height="750" loading="lazy" decoding="async" alt="Cash ledger with four states, from 1.000 BTC initially to 0.979 after buying an option, 0.978 after selling a future and 0.976 at expiry.">
           <figcaption>The synthetic account’s final balance of 0.976 BTC reconciles exactly to the independently calculated amount.</figcaption>
         </figure>
         <div class="prose">
@@ -150,7 +151,8 @@
           <details>
             <summary>Engineering checks and research limits</summary>
             <p>The public release includes 59 original tests and five additional demo checks covering bounded engineering scenarios, with JSONL recovery, artificial book data and exact option and futures accounting. The example uses fixed synthetic inputs.</p>
-            <p>The wider research explored SQLite recovery and recurrent prototypes separately. A continuity exercise preserved state across 130 observations and 17 recovery segments. A longer synthetic exercise missed its CPU budget. Economic validation and the assessment of trading performance remain open.</p>
+            <p>In the wider research project, a continuity exercise preserved state across 130 observations and 17 recovery segments. A longer synthetic exercise missed its CPU budget.</p>
+            <p>On 27 November 2026, an offline collector check followed 60 decision points and four simulated fills to a flat closing inventory. The next step is a fresh development-market episode with the book, simulated orders and account reconstructed from entry to exit. Economic validation remains open.</p>
           </details>
           <div class="actions">
             <a class="source" href="https://github.com/subbace/real-options-infrastructure-demo">Reproduce the order-book replay <span aria-hidden="true">↗</span></a>
@@ -168,7 +170,7 @@
       </header>
       <div class="case-body">
         <figure>
-          <img src="assets/work/intervallo.webp" width="1200" height="750" loading="lazy" decoding="async" alt="Wide illustrated panorama of the gold-lit archive interior in chapter four of L’Intervallo.">
+          <img src="assets/work/intervallo.webp" srcset="assets/work/intervallo.webp 1200w, assets/work/retina/intervallo.webp 2172w" sizes="(max-width: 760px) 90vw, 55vw" width="1200" height="750" loading="lazy" decoding="async" alt="Wide illustrated panorama of the gold-lit archive interior in chapter four of L’Intervallo.">
           <figcaption>Original panoramic illustration from Prima delle domande. The reading draft rotates this image within a vertical scroll.</figcaption>
         </figure>
         <div class="prose">
@@ -190,7 +192,7 @@
   <footer>
     <div class="container footer-inner">
       <p>Subba Cecchetto</p>
-      <nav aria-label="Contact and documents"><a href="mailto:subba.cecchetto12@gmail.com">Email</a><a href="https://www.linkedin.com/in/subba-cecchetto-a72780216">LinkedIn</a><a href="Subba_Cecchetto_Portfolio.pdf">Portfolio PDF</a><a href="#work">Back to top ↑</a></nav>
+      <nav aria-label="Contact and documents"><a href="mailto:subba.cecchetto12@gmail.com">Email</a><a href="https://www.linkedin.com/in/subba-cecchetto-a72780216">LinkedIn</a><a href="Subba_Cecchetto_Portfolio.pdf?v=472a773f">Portfolio PDF</a><a href="#work">Back to top ↑</a></nav>
     </div>
   </footer>
 </body>
