@@ -8,7 +8,7 @@
   <meta name="description" content="Six case studies by Subba Cecchetto in quantitative research, application design, creative development and illustrated storytelling.">
   <title>Selected work — Subba Cecchetto</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="stylesheet" href="cases.css">
+  <link rel="stylesheet" href="cases.css?swipe=3">
 </head>
 <body>
   <a class="skip" href="#work">Skip to selected work</a>
@@ -33,8 +33,8 @@
       </header>
       <div class="case-body">
         <figure>
-          <img src="assets/work/hedging.webp" srcset="assets/work/hedging.webp 1200w, assets/work/retina/hedging.webp 2400w" sizes="(max-width: 760px) 90vw, 55vw" width="1200" height="750" loading="eager" decoding="async" alt="Two simulated price series share the same starting point and diverge over the first 500 steps under different liquidity settings.">
-          <figcaption>First 500 transitions from the two synthetic paths in the public demo. Both runs use the same disclosed seed.</figcaption>
+          <img src="assets/work/hedging-study.webp" srcset="assets/work/hedging-study.webp 1200w, assets/work/retina/hedging-study.webp 2400w" sizes="(max-width: 760px) 90vw, 55vw" width="1200" height="750" loading="eager" decoding="async" alt="Editorial thesis cover with four delta-hedge traces. The study compares 100 fresh simulated paths and 139 historical SPY windows.">
+          <figcaption>On the 139 historical SPY windows, the Black–Scholes benchmark had the lowest aggregate 95% expected shortfall. The four traces on the cover show the hedge ratio from four windows of the public simulation.</figcaption>
         </figure>
         <div class="prose">
           <p>A hedge can work in the market where it was trained and unravel when liquidity changes. I tested neural policies against a Black–Scholes delta hedge on the same windows, including transaction costs.</p>
@@ -88,8 +88,8 @@
       </header>
       <div class="case-body">
         <figure>
-          <img src="assets/work/allocation.webp" srcset="assets/work/allocation.webp 1200w, assets/work/retina/allocation.webp 2400w" sizes="(max-width: 760px) 90vw, 55vw" width="1200" height="750" loading="lazy" decoding="async" alt="Selected synthetic allocation with four weights, 10 percent in asset A, 50 in B, 10 in C and 30 in D.">
-          <figcaption>Independent synthetic demo. The selected allocation is one of 75 feasible four-asset mixes.</figcaption>
+          <img src="assets/work/allocation-grid.webp" srcset="assets/work/allocation-grid.webp 1200w, assets/work/retina/allocation-grid.webp 2400w" sizes="(max-width: 760px) 90vw, 55vw" width="1200" height="750" loading="lazy" decoding="async" alt="Projection of all 286 four-asset allocations. The 75 feasible portfolios are highlighted along with the selected portfolio and its four weights.">
+          <figcaption>On a 10% weight grid, 75 of 286 allocations pass the public demo’s constraints. The circled portfolio had the highest net Sharpe ratio in the design period. Its A, B, C and D weights were fixed at 10%, 50%, 10% and 30% for the holdout.</figcaption>
         </figure>
         <div class="prose">
           <p>A shortlist of funds still leaves an allocation problem. During my financial advisory internship, I built a Python workflow for comparing multi-asset portfolios under explicit allocation, concentration and risk constraints.</p>
@@ -115,19 +115,23 @@
       </header>
       <div class="case-body">
         <figure>
-          <img src="assets/work/campo.webp" srcset="assets/work/campo.webp 1200w, assets/work/retina/campo.webp 2400w" sizes="(max-width: 760px) 90vw, 55vw" width="1200" height="750" loading="lazy" decoding="async" alt="Caldera scene render with a suspended stack of thin metal rings rising above a circular plinth.">
-          <figcaption>Caldera, the passage. Render from the local implementation, with staging inspired by Igloo.</figcaption>
+          <video class="study-film" controls playsinline muted preload="none" poster="assets/work/retina/caldera-disassembly.webp" width="1440" height="900" aria-label="The Caldera igloo separating into staggered courses of mineral blocks around an illuminated core.">
+            <source media="(max-width:760px)" src="assets/work/caldera-disassembly-mobile.mp4" type="video/mp4">
+            <source src="assets/work/caldera-disassembly.mp4" type="video/mp4">
+            <a href="assets/work/caldera-disassembly.mp4">Watch Caldera’s dome come apart</a>
+          </video>
+          <figcaption>Caldera. Six courses of mineral blocks lift away to reveal the core. Rendered from the original WebGL scene.</figcaption>
         </figure>
         <div class="prose">
-          <p>I built four interactive studies to understand what makes a camera move feel deliberate. In Caldera, a set of rings separates as the viewer approaches an opening. Scrolling backwards restores the same composition.</p>
+          <p>I built four interactive studies to understand what makes a camera move feel deliberate. In Caldera, the dome separates into six courses of blocks as the viewer approaches its illuminated core. Scrolling backwards restores the same composition.</p>
           <p>Each scene shares a single timeline across native controls for scroll, playback and direct seeking. Chapter links land at fixed positions, and visitors can inspect a scene through stills when 3D rendering is unavailable.</p>
           <details>
             <summary>Scenes and visual references</summary>
             <p>Caldera studies the staging of Igloo. Meridiana follows the visual rhythm of Waabi. Abisso takes its cue from Cyera’s Secure the Unknown experience, and Atlante from Shopify Retail. I reconstructed the geometry, camera paths and scene artwork for these studies.</p>
-            <p>The image is a render from my local Caldera implementation. The four studies are independent exercises. The reference companies are credited for visual inspiration and had no commissioning role in this work.</p>
+            <p>The disassembly sequence is rendered from my local Caldera implementation. The four studies are independent exercises. The reference companies are credited for visual inspiration and had no commissioning role in this work.</p>
           </details>
           <div class="actions">
-            <a class="source" href="assets/work/campo.webp">Inspect the Caldera scene <span aria-hidden="true">↗</span></a>
+            <a class="source" href="assets/work/retina/caldera-disassembly.webp">Inspect the exploded dome <span aria-hidden="true">↗</span></a>
             <a href="index.html#campo-visivo">Return to this monitor</a>
           </div>
         </div>
@@ -142,8 +146,8 @@
       </header>
       <div class="case-body">
         <figure>
-          <img src="assets/work/replay.webp" srcset="assets/work/replay.webp 1200w, assets/work/retina/replay.webp 2400w" sizes="(max-width: 760px) 90vw, 55vw" width="1200" height="750" loading="lazy" decoding="async" alt="Cash ledger with four states, from 1.000 BTC initially to 0.979 after buying an option, 0.978 after selling a future and 0.976 at expiry.">
-          <figcaption>The synthetic account’s final balance of 0.976 BTC reconciles exactly to the independently calculated amount.</figcaption>
+          <img src="assets/work/replay-ledger.webp" srcset="assets/work/replay-ledger.webp 1200w, assets/work/retina/replay-ledger.webp 2400w" sizes="(max-width: 760px) 90vw, 55vw" width="1200" height="750" loading="lazy" decoding="async" alt="The book arrives at 1,001 ms. A buy decision at 1,002 ms excludes the update at 1,005 ms. Four hash-linked records reconstruct the synthetic account.">
+          <figcaption>Only the first book update was visible at the decision timestamp. The four identifiers below the timeline come from the public fixture’s journal. Replaying those records reconciles the final balance to 0.976 BTC.</figcaption>
         </figure>
         <div class="prose">
           <p>A simulated trade is only useful for research if I can show what information was available when the decision was made. I built an event-driven Python foundation that replays a level-two order book and reconciles each change in a simulated account.</p>

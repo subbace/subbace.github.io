@@ -207,8 +207,10 @@ a:focus-visible,button:focus-visible {
 
 .film-layer {
   left:var(--art-left,16%);
-  width:100%
+  width:100%;
+  overflow:hidden
 }
+.hand-patch {position:absolute;pointer-events:none}
 
 .film-layer img,.film-layer video {
   position:absolute;
@@ -402,9 +404,9 @@ a:focus-visible,button:focus-visible {
 
 .glass-wrap {
   position:absolute;
-  left:6.7%;
-  top:clamp(94px,21%,230px);
-  width:min(44vw,850px);
+  left:3.4%;
+  top:clamp(89px,9.3%,130px);
+  width:min(55vw,99svh,1310px,var(--reading-width,100vw));
   aspect-ratio:16/9;
   perspective:850px;
   pointer-events:none;
@@ -421,12 +423,25 @@ a:focus-visible,button:focus-visible {
 
 .glass-image {
   object-fit:contain;
-  background:#101726;
-  border:2px solid #7d8daf;
-  border-radius:5% / 12%;
-  transform:rotateY(7deg);
+  background:#080d13;
+  border:1px solid #79879d;
+  border-radius:2% / 4%;
+  box-shadow:0 12px 32px rgb(0 0 0 / .32);
+  transform:perspective(1200px) rotateY(3deg);
   transform-origin:center
 }
+.exhibit-film {
+  position:absolute;
+  inset:1.9% 1.7%;
+  width:96.6%;
+  height:96.2%;
+  object-fit:contain;
+  background:#080d13;
+  border-radius:1.7% / 3%;
+  transform:perspective(1200px) rotateY(3deg)
+}
+.glass-wrap:has(.exhibit-film:not([hidden])) > canvas {visibility:hidden}
+.glass-wrap:has(.exhibit-film:not([hidden])) > .glass-image {visibility:visible}
 
 .glass-wrap:has(canvas:not([hidden])) > img {
   visibility:hidden
@@ -436,8 +451,8 @@ a:focus-visible,button:focus-visible {
   opacity:var(--caption-alpha,1);
   position:absolute;
   left:var(--gutter);
-  bottom:clamp(102px,13.3%,182px);
-  width:min(48%,760px);
+  bottom:clamp(86px,11.1%,160px);
+  width:min(58%,1040px);
   text-shadow:0 2px 20px #05070c
 }
 
@@ -690,8 +705,8 @@ a:focus-visible,button:focus-visible {
     font-size:clamp(76px,15vh,128px)
   }
   .glass-wrap {
-    width:min(45vw,71vh);
-    top:18%
+    width:min(54vw,102svh,1310px,var(--reading-width,100vw));
+    top:clamp(80px,11%,145px)
   }
   .caption h2 {
     font-size:min(6vh,55px)
@@ -804,9 +819,10 @@ a:focus-visible,button:focus-visible {
     height:29px
   }
   .glass-wrap {
-    width:min(78%,400px);
-    left:6%;
-    top:clamp(76px,12%,145px)
+    width:min(94%,64svh,830px);
+    left:50%;
+    margin-left:calc(min(94vw,64svh,830px) / -2);
+    top:clamp(69px,8.1%,112px)
   }
   .caption {
     bottom:80px;
@@ -864,8 +880,9 @@ a:focus-visible,button:focus-visible {
     margin:12px 0
   }
   .glass-wrap {
-    top:72px;
-    width:min(55%,250px)
+    top:68px;
+    width:min(94%,58svh);
+    margin-left:calc(min(94vw,58svh) / -2)
   }
   .caption {
     bottom:62px
@@ -908,9 +925,10 @@ a:focus-visible,button:focus-visible {
     padding:4px 10px
   }
   .glass-wrap {
-    width:31%;
-    left:5%;
-    top:52px
+    width:min(52vw,82svh,var(--reading-width,100vw));
+    margin-left:0;
+    left:3.4%;
+    top:49px
   }
   .caption {
     bottom:52px

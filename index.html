@@ -7,8 +7,8 @@
   <meta name="description" content="Explore Subba Cecchetto’s work in quantitative finance, research software, interactive design and visual storytelling. Six selected projects, professional background and contact.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/film/locked/well.webp" as="image" imagesrcset="assets/film/locked/well.webp 1920w, assets/film/locked/well-1440.webp 2560w, assets/film/locked/well-4k.webp 3840w" imagesizes="100vw">
-  <link rel="stylesheet" href="styles.css?locked=1">
-  <script defer src="playback.js"></script><script defer src="travel.js"></script><script defer src="monitor.js?locked=1"></script><script defer src="site.js?locked=1"></script>
+  <link rel="stylesheet" href="styles.css?swipe=3">
+  <script defer src="playback.js"></script><script defer src="travel.js"></script><script defer src="assets/film/gesture/poses.js"></script><script defer src="gesture.js?swipe=3"></script><script defer src="monitor.js?locked=1"></script><script defer src="site.js?swipe=3"></script>
 </head>
 <body>
   <a class="skip" href="#work">Skip to selected work</a>
@@ -26,6 +26,7 @@
             <img class="locked-portrait" src="assets/film/locked/gallery.webp" srcset="assets/film/locked/gallery.webp 1920w, assets/film/locked/gallery-1440.webp 2560w, assets/film/locked/gallery-4k.webp 3840w" sizes="100vw" alt="" fetchpriority="high" decoding="async" hidden>
             <video class="travel-film" data-src="assets/film/locked/arrival.mp4" playsinline muted preload="none" disablepictureinpicture tabindex="-1" hidden></video>
             <video class="travel-film" data-src="assets/film/locked/departure.mp4" playsinline muted preload="none" disablepictureinpicture tabindex="-1" hidden></video>
+            <canvas class="hand-patch" hidden></canvas>
           </div>
           <div class="film-shade"></div>
         </div>
@@ -36,7 +37,7 @@
           <a class="hero-action" href="#work">View projects <span aria-hidden="true">↗</span></a>
         </div>
         <div class="stage-gallery" hidden>
-          <div class="glass-wrap" aria-hidden="true"><img class="glass-image" alt=""><canvas class="glass-canvas" hidden></canvas></div>
+          <div class="glass-wrap" aria-hidden="true"><img class="glass-image" alt=""><canvas class="glass-canvas" hidden></canvas><video class="exhibit-film" muted playsinline loop preload="none" disablepictureinpicture hidden></video></div>
           <div class="caption"><div class="caption-line"><span class="light-rule"></span><span class="project-number"></span><span class="project-kind"></span></div>
             <h2 class="project-title"></h2><p class="project-description"></p>
             <a class="case-link" href="cases.html">Open case study <span aria-hidden="true">↗</span></a>
@@ -58,11 +59,11 @@
         <p class="kicker"><span class="light-rule"></span>Project index</p>
         <h2 id="index-title">Selected <em>work.</em></h2>
         <ol class="work-list">
-          <li id="masters-research" data-image="assets/work/hedging.webp" data-category="Quantitative research" data-description="Testing what happens to a hedge when the market changes."><a href="cases.html#masters-research"><span class="item-number">01</span><img loading="lazy" decoding="async" src="assets/work/hedging.webp" alt=""><span class="item-copy"><strong>Market regimes &amp; robust hedging</strong><small>Research · Python</small></span><span class="external" aria-hidden="true">↗</span></a></li>
+          <li id="masters-research" data-image="assets/work/hedging-study.webp" data-category="Quantitative research" data-description="Stress-testing a hedge on simulated markets and 139 historical SPY windows."><a href="cases.html#masters-research"><span class="item-number">01</span><img loading="lazy" decoding="async" src="assets/work/hedging-study.webp" alt=""><span class="item-copy"><strong>Market regimes &amp; robust hedging</strong><small>Research · Python</small></span><span class="external" aria-hidden="true">↗</span></a></li>
           <li id="besties" data-image="assets/work/besties.webp" data-category="Product design" data-description="Designing a local AI companion that asks before it remembers."><a href="cases.html#besties"><span class="item-number">02</span><img loading="lazy" decoding="async" src="assets/work/besties.webp" alt=""><span class="item-copy"><strong>Besties</strong><small>Software · Local AI</small></span><span class="external" aria-hidden="true">↗</span></a></li>
-          <li id="portfolio-construction" data-image="assets/work/allocation.webp" data-category="Portfolio analytics" data-description="How allocation limits change the portfolios you can actually build."><a href="cases.html#portfolio-construction"><span class="item-number">03</span><img loading="lazy" decoding="async" src="assets/work/allocation.webp" alt=""><span class="item-copy"><strong>Constrained portfolios</strong><small>Finance · Python</small></span><span class="external" aria-hidden="true">↗</span></a></li>
-          <li id="campo-visivo" data-image="assets/work/campo.webp" data-category="Interactive design" data-description="Four WebGL studies in camera movement and spatial storytelling."><a href="cases.html#campo-visivo"><span class="item-number">04</span><img loading="lazy" decoding="async" src="assets/work/campo.webp" alt=""><span class="item-copy"><strong>Campo Visivo</strong><small>Web · 3D</small></span><span class="external" aria-hidden="true">↗</span></a></li>
-          <li id="research-lab" data-image="assets/work/replay.webp" data-category="Research software" data-description="Following a market event all the way to a recoverable account."><a href="cases.html#research-lab"><span class="item-number">05</span><img loading="lazy" decoding="async" src="assets/work/replay.webp" alt=""><span class="item-copy"><strong>Order-book replay</strong><small>Systems · Finance</small></span><span class="external" aria-hidden="true">↗</span></a></li>
+          <li id="portfolio-construction" data-image="assets/work/allocation-grid.webp" data-category="Portfolio analytics" data-description="Which of 286 possible allocations survive the risk limits?"><a href="cases.html#portfolio-construction"><span class="item-number">03</span><img loading="lazy" decoding="async" src="assets/work/allocation-grid.webp" alt=""><span class="item-copy"><strong>Constrained portfolios</strong><small>Finance · Python</small></span><span class="external" aria-hidden="true">↗</span></a></li>
+          <li id="campo-visivo" data-film="assets/work/caldera-disassembly.mp4" data-mobile-film="assets/work/caldera-disassembly-mobile.mp4" data-image="assets/work/caldera-disassembly.webp" data-category="Interactive design" data-description="Inside Caldera, a procedural dome that comes apart course by course."><a href="cases.html#campo-visivo"><span class="item-number">04</span><img loading="lazy" decoding="async" src="assets/work/caldera-disassembly.webp" alt=""><span class="item-copy"><strong>Campo Visivo</strong><small>Web · 3D</small></span><span class="external" aria-hidden="true">↗</span></a></li>
+          <li id="research-lab" data-image="assets/work/replay-ledger.webp" data-category="Research software" data-description="Reconstructing what a trader could know at the decision timestamp."><a href="cases.html#research-lab"><span class="item-number">05</span><img loading="lazy" decoding="async" src="assets/work/replay-ledger.webp" alt=""><span class="item-copy"><strong>Order-book replay</strong><small>Systems · Finance</small></span><span class="external" aria-hidden="true">↗</span></a></li>
           <li id="intervallo" data-image="assets/work/intervallo.webp" data-category="Visual storytelling" data-description="Directing an original vertical comic, from the script to the illustrated page."><a href="cases.html#intervallo"><span class="item-number">06</span><img loading="lazy" decoding="async" src="assets/work/intervallo.webp" alt=""><span class="item-copy"><strong>L’Intervallo</strong><small>Narrative · Illustration</small></span><span class="external" aria-hidden="true">↗</span></a></li>
         </ol>
       </section>

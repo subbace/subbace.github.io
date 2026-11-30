@@ -8,12 +8,14 @@
   const display = stage.querySelector('.stage-gallery');
   const glass = display.querySelector('.glass-wrap');
   const glassImage = glass.querySelector('img');
+  const exhibit = glass.querySelector('.exhibit-film');
   const projectNo = display.querySelector('.project-number');
   const kind = display.querySelector('.project-kind');
   const title = display.querySelector('.project-title');
   const description = display.querySelector('.project-description');
   const caseLink = display.querySelector('.case-link');
   const chapterNav = stage.querySelector('.stage-nav');
+  const caption = display.querySelector('.caption');
   const count = chapterNav.querySelector('.stage-count');
   const travel = stage.querySelector('#travel-next');
   const travelLabel = travel.querySelector('.scroll-label');
@@ -28,7 +30,9 @@
   const retinaArt=window.innerWidth*(window.devicePixelRatio || 1)>2150 || window.PortfolioPlayback?.requestUHD;
   const works = Array.from(document.querySelectorAll('.work-list li'), item => ({
     id: item.id, image: retinaArt ? item.dataset.image.replace('work/','work/retina/') : item.dataset.image,
-    original: item.dataset.image, category: item.dataset.category,
+    original: item.dataset.image,
+    film: narrow.matches ? (item.dataset.mobileFilm || item.dataset.film) : item.dataset.film,
+    category: item.dataset.category,
     title: item.querySelector('strong').textContent, description: item.dataset.description,
     href: item.querySelector('a').getAttribute('href')
   }));
@@ -52,6 +56,7 @@
   }
   if (!window.createPortfolioCamera || !layer.querySelector('.locked-portrait')) return;
   const camera=window.createPortfolioCamera(layer);
+  const hand=window.createPortfolioGesture(layer,()=>{painted=-1;queue()});
   document.documentElement.classList.add('cinema');
   chapterNav.hidden=false;
   stages.forEach((item,i) => {
@@ -75,6 +80,18 @@
     range=Math.max(1,track.offsetHeight-stage.offsetHeight);
     queue();
   }
+  // Keep the entire screen above the caption even if a title wraps or the
+  // visitor enlarges the type. This runs on layout changes, outside scrolling.
+  function fitMonitor() {
+    if (display.hidden) return;
+    const height = caption.offsetTop - glass.offsetTop - 14;
+    glass.style.setProperty('--reading-width', Math.max(1, Math.floor(height * 16 / 9)) + 'px');
+  }
+  if (typeof ResizeObserver === 'function') {
+    const fit = new ResizeObserver(fitMonitor);
+    fit.observe(caption);
+    fit.observe(stage);
+  }
   function moveTo(t, smooth=false) {
     if (!smooth) jump=true;
     const top=trackTop+range*clamp(t/32);
@@ -88,10 +105,24 @@
     element.style.setProperty(name,value);
   }
   function prepareMonitor(index) {
-    if (!monitor && window.PortfolioMonitor) {
+    if (!monitor && !nativeTouch.matches && window.PortfolioMonitor) {
       monitor=PortfolioMonitor.create(glass.querySelector('canvas'),works.map(item=>item.image),index);
     }
   }
+  function showExhibit(visible) {
+    if (!visible || !works[active]?.film || document.hidden || dialog.open) {
+      exhibit.pause();
+      exhibit.hidden=true;
+      return;
+    }
+    if (!exhibit.hasAttribute('src')) exhibit.src=works[active].film;
+    exhibit.play().catch(()=>{exhibit.hidden=true});
+  }
+  exhibit.addEventListener('playing',()=>{
+    exhibit.hidden=!(stage.dataset.view==='work' && works[active]?.film && !document.hidden && !dialog.open);
+  });
+  document.addEventListener('visibilitychange',()=>showExhibit(stage.dataset.view==='work'));
+  dialog.addEventListener('close',()=>showExhibit(stage.dataset.view==='work'));
   function updateProject(index, elapsed) {
     const work=works[index];
     if (active!==index) {
@@ -104,15 +135,24 @@
       glassImage.src=work.image;
       prepareMonitor(index);
       monitor?.update(index,.5);
+      showExhibit(true);
     }
-    const arrival=ramp(elapsed,0,.68);
-    const leave=ramp(elapsed,3.54,4);
-    const opacity=Math.min(ramp(elapsed,0,.32),1-leave);
-    const x=(1-arrival)*37-leave*29;
-    const turn=(1-arrival)*-12+leave*8;
+    // The camera arrives with the arm extended. Draw back once to start the first
+    // swipe. At subsequent chapter boundaries the preceding recovery has already done this.
+    const start = index === 0 ? 0.52 : 0;
+    const entering=clamp((elapsed-start)/1.02);
+    const recovery=ramp(elapsed,3.18,4);
+    const handPhase=elapsed<start ? 1-ramp(elapsed,0,start) :
+      index<works.length-1 && elapsed>=3.18 ? 1-recovery : entering;
+    const travelFraction=hand.draw(handPhase);
+    const arrival=elapsed<start ? 0 : entering<1 ? travelFraction : 1;
+    const leave=index===works.length-1 ? ramp(elapsed,3.54,4) : recovery;
+    const opacity=Math.min(ramp(arrival,0,.40),1-leave);
+    const x=(1-arrival)*43-leave*22;
+    const turn=(1-arrival)*-10+leave*7;
     styleValue(glass,'opacity',opacity.toFixed(3));
     styleValue(glass,'transform','perspective(1100px) translate3d('+x.toFixed(2)+'%,0,0) rotateY('+turn.toFixed(2)+'deg)');
-    styleValue(display,'--caption-alpha',Math.min(ramp(elapsed,.08,.56),1-leave).toFixed(3));
+    styleValue(display,'--caption-alpha',Math.min(ramp(arrival,.12,.87),1-leave).toFixed(3));
   }
   function updateScene(t) {
     time=t;
@@ -123,7 +163,11 @@
     const entranceAlpha=1-ramp(t,.25,1.65);
     const exitAlpha=ramp(t,30.85,31.72);
     const view=isWork?'work':ended?'return':'tunnel';
-    if(stage.dataset.view!==view) stage.dataset.view=view;
+    if(stage.dataset.view!==view) {
+      stage.dataset.view=view;
+      if(!isWork) {hand.hide();showExhibit(false)}
+      else if(active===spot) showExhibit(true);
+    }
     styleValue(opening,'--open-alpha',entranceAlpha.toFixed(3));
     styleValue(opening,'--open-lift',(-22*(1-entranceAlpha)).toFixed(1)+'px');
     styleValue(closing,'--close-alpha',exitAlpha.toFixed(3));
@@ -133,14 +177,14 @@
     }
     if(closing.hidden===ended) closing.hidden=!ended;
     if(display.hidden===isWork) display.hidden=!isWork;
-    // At depth 1 the subject and framing are fixed for the entire exhibition.
+    // Only the registered arm patch moves over the locked plate in the exhibition.
     const depth=t<4 ? t/4 : t<=28 ? 1 : clamp((32-t)/4);
     camera.draw(depth);
     const framing=ramp(depth,0,1);
     if (narrow.matches) {
-      styleValue(layer,'--mobile-film-top',(framing*24).toFixed(2)+'%');
-      styleValue(layer,'--mobile-film-height',(64-framing*12).toFixed(2)+'%');
-    } else styleValue(layer,'--art-left',(16+framing*11).toFixed(2)+'%');
+      styleValue(layer,'--mobile-film-top',(framing*31.5).toFixed(2)+'%');
+      styleValue(layer,'--mobile-film-height',(64-framing*16).toFixed(2)+'%');
+    } else styleValue(layer,'--art-left',(16+framing*17).toFixed(2)+'%');
     if (isWork) updateProject(spot,t-4-spot*4);
     if (newStep!==step) {
       step=newStep;
@@ -159,17 +203,28 @@
   function render(now=performance.now()) {
     frame=0;
     goal=clamp((window.scrollY-trackTop)/range)*32;
+    if (!jump && hand.pending && goal>=4 && goal<28) {
+      // On a cold connection keep both elements at the same pose until the
+      // small, reusable hand sequence is decoded. Completion schedules a paint.
+      playhead=clamp(playhead,4,27.999);
+      if (painted!==playhead) {updateScene(playhead);painted=playhead}
+      lastTick=0;
+      return;
+    }
     const dt=lastTick ? clamp(now-lastTick,1,50) : 16;
     const distance=goal-playhead;
     // Smooth wheel notches. A navigation link or scrollbar jump reaches its destination directly.
     const touch=nativeTouch.matches;
     const fillRefreshGap=touch && window.PortfolioPlayback.hz>=90 && time>=4 && time<28;
-    if ((touch && !sparseTouch && !fillRefreshGap) || jump || Math.abs(distance)>3 || Math.abs(distance)<.004) playhead=goal;
+    const inGallery = goal >= 4 && goal < 28;
+    if (jump || Math.abs(distance)>6 || Math.abs(distance)<.004) playhead=goal;
     else {
-      // Fill the gap between sparse input samples without delaying continuous touch.
-      // The trailing distance stays under three frames on touch and six on wheels.
-      const remainder=Math.min((touch?3:6)/25,Math.abs(distance)*Math.exp(-dt/(fillRefreshGap?12:touch?20:32)));
-      playhead=goal-Math.sign(distance)*remainder;
+      const directTouch = touch && !sparseTouch && !fillRefreshGap;
+      const remainder = directTouch ? 0 : Math.min((touch?3:6)/25,Math.abs(distance)*Math.exp(-dt/(fillRefreshGap?12:touch?20:32)));
+      const advance = Math.abs(distance)-remainder;
+      // Spread coarse wheel/touch bursts over display frames. The arm and bezel
+      // always use this same clock, including when direction reverses mid-swipe.
+      playhead += Math.sign(distance)*(inGallery ? Math.min(advance,dt*.0068) : advance);
     }
     jump=false;
     if (playhead!==painted) { updateScene(playhead); painted=playhead; }
@@ -189,6 +244,7 @@
     activeSheet=section;
     dialog.setAttribute('aria-labelledby',section.querySelector('h2').id);
     if(!open)dialog.showModal();
+    showExhibit(false);
     dialog.scrollTop=0;
     if(!open)closeButton.focus({preventScroll:true});
   }
@@ -225,6 +281,7 @@
     if(link===travel && time<1.6) {moveTo(2.4,true);return}
     const sheet=sheets.some(s=>s.id===id);
     if(hash()!==id){history[dialog.open?'replaceState':'pushState'](sheet?{portfolioReader:true}:null,'','#'+id)}
+    if(link===travel && time<30.85) {moveTo(stages.find(s=>s.id===id).time,true);return}
     route(id,true);
   });
   closeButton.addEventListener('click',closeReader);
@@ -283,6 +340,7 @@
     try{sessionStorage.setItem('sc-visit-position',JSON.stringify({href:location.href,time}))}catch(_){}
   });
   const warmMonitor=()=>{
+    hand.preload();
     prepareMonitor(Math.max(0,works.findIndex(work=>work.id===hash())));
     window.PortfolioPlayback.select();
     if (!hash() && time<4) camera.preload();
