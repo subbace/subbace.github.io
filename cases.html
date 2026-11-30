@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a0c12">
+  <meta name="description" content="Six case studies by Subba Cecchetto in quantitative research, application design, creative development and illustrated storytelling.">
+  <title>Selected work — Subba Cecchetto</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="cases.css">
+</head>
+<body>
+  <a class="skip" href="#work">Skip to selected work</a>
+  <header class="masthead">
+    <div class="bar container">
+      <a class="author" href="index.html"><span class="mark" aria-hidden="true"></span>Subba Cecchetto</a>
+      <nav class="top-links" aria-label="Portfolio"><a href="Subba_Cecchetto_Portfolio.pdf">Portfolio PDF</a><a href="index.html#contact">Contact</a></nav>
+    </div>
+  </header>
+  <main class="container" id="work">
+    <header class="intro">
+      <a class="back" href="index.html"><span aria-hidden="true">←</span> Portfolio</a>
+      <h1>Selected work</h1>
+      <p>Experiments, software and visual stories. Each case pairs a decision I made with something you can inspect.</p>
+      <nav class="jump" aria-label="Choose a case study"><a href="#masters-research">Hedging research</a><a href="#besties">Besties</a><a href="#portfolio-construction">Portfolio construction</a><a href="#campo-visivo">Campo Visivo</a><a href="#research-lab">Order-book replay</a><a href="#intervallo">L’Intervallo</a></nav>
+    </header>
+    <article id="masters-research" class="case" aria-labelledby="masters-research-title">
+      <header class="case-head">
+        <p class="discipline">Quantitative research</p>
+        <h2 id="masters-research-title">Market regimes and robust hedging</h2>
+        <p class="metadata">Master’s thesis · Ca’ Foscari University of Venice · 2026</p>
+      </header>
+      <div class="case-body">
+        <figure>
+          <img src="assets/work/hedging.webp" width="1200" height="750" loading="eager" decoding="async" alt="Two simulated price series share the same starting point and diverge over the first 500 steps under different liquidity settings.">
+          <figcaption>First 500 transitions from the two synthetic paths in the public demo. Both runs use the same disclosed seed.</figcaption>
+        </figure>
+        <div class="prose">
+          <p>A hedge can work in the market where it was trained and unravel when liquidity changes. I tested neural policies against a Black–Scholes delta hedge on the same windows, including transaction costs.</p>
+          <p>Black–Scholes retained the best aggregate result on the 139 historical SPY windows examined. Reporting that result meant keeping the benchmark, the time windows and the unfavourable comparisons visible.</p>
+          <details>
+            <summary>Experiment design and reproducibility</summary>
+            <p>I built agent-based simulations and evaluated PyTorch hedging policies on 100 fresh stress paths across ten seeds per neural family. The historical comparison used synthetic options on observed SPY prices. Those windows have been inspected and cannot serve as a fresh model-selection sample.</p>
+            <p>The public experiment preserves the agent-based simulator and causal delta hedge. It covers two synthetic regimes and eight overlapping option windows. Eight tests and a numerical reference comparison passed in the documented Windows environment. The full neural training and weights remain outside the release.</p>
+          </details>
+          <div class="actions">
+            <a class="source" href="https://github.com/subbace/abm-liquidity-hedging-demo">Reproduce the hedging experiment <span aria-hidden="true">↗</span></a>
+            <a href="index.html#masters-research">Return to this monitor</a>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article id="besties" class="case" aria-labelledby="besties-title">
+      <header class="case-head">
+        <p class="discipline">Application design</p>
+        <h2 id="besties-title">Besties</h2>
+        <p class="metadata">Independent project · Local prototype v1.1 · November 2026</p>
+      </header>
+      <div class="case-body">
+        <figure>
+          <img src="assets/work/besties.webp" width="1200" height="750" loading="lazy" decoding="async" alt="Besties onboarding in Italian, with a blank name field and language selector beside an illustrated digital companion.">
+          <figcaption>First-run onboarding from the local build. The name field is empty.</figcaption>
+        </figure>
+        <div class="prose">
+          <p>What should a digital companion be allowed to remember? I designed a local app where the person using it chooses a companion and approves individual memories before they can be used again.</p>
+          <p>The interface keeps the diary separate from the model. In the experimental conversation mode, the model can receive a short exchange and up to two approved memories. The user explicitly enables that mode.</p>
+          <details>
+            <summary>What I learned from the prototype</summary>
+            <p>I tested a rules-based demo and a separate local Qwen3 model. Six exploratory conversation scenarios exposed weak Italian, generic answers and inconsistent instructions. Those results shaped the product decision to label model chat experimental and leave it off by default.</p>
+            <p>The illustrated onboarding screen uses an empty demonstration profile. This is a local product prototype. The conversation tests are exploratory and software checks cover behaviour such as storage and consent.</p>
+          </details>
+          <div class="actions">
+            <a class="source" href="assets/work/besties.webp">Inspect the onboarding screen <span aria-hidden="true">↗</span></a>
+            <a href="index.html#besties">Return to this monitor</a>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article id="portfolio-construction" class="case" aria-labelledby="portfolio-construction-title">
+      <header class="case-head">
+        <p class="discipline">Portfolio analytics</p>
+        <h2 id="portfolio-construction-title">Constrained portfolio construction</h2>
+        <p class="metadata">Fideuram internship · June–September 2026 · Independent public demo</p>
+      </header>
+      <div class="case-body">
+        <figure>
+          <img src="assets/work/allocation.webp" width="1200" height="750" loading="lazy" decoding="async" alt="Selected synthetic allocation with four weights, 10 percent in asset A, 50 in B, 10 in C and 30 in D.">
+          <figcaption>Independent synthetic demo. The selected allocation is one of 75 feasible four-asset mixes.</figcaption>
+        </figure>
+        <div class="prose">
+          <p>A shortlist of funds still leaves an allocation problem. During my financial advisory internship, I built a Python workflow for comparing multi-asset portfolios under explicit allocation, concentration and risk constraints.</p>
+          <p>The archived research run examined 65,807 admissible allocations on a 2.5% grid. Selection used 2019–2024 data, with a separate historical check on 2025–2026 data. Each candidate was a possible mix of weights.</p>
+          <details>
+            <summary>Public example and interpretation</summary>
+            <p>For public inspection I built a separate four-asset example with synthetic returns. On its 10% weight grid, 75 of 286 possible allocations meet the constraints. The design-period selection gives weights of 10%, 50%, 10% and 30%. Eleven unit tests and the example passed in the documented clean Windows environment.</p>
+            <p>The public example covers transaction fees and drawdown from initial capital. The historical internship comparison used proxies, a short holdout and excluded operational trading costs. Internal files, client holdings and investment results are outside this portfolio.</p>
+          </details>
+          <div class="actions">
+            <a class="source" href="https://github.com/subbace/portfolio-construction-demo">Inspect the allocation workflow <span aria-hidden="true">↗</span></a>
+            <a href="index.html#portfolio-construction">Return to this monitor</a>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article id="campo-visivo" class="case" aria-labelledby="campo-visivo-title">
+      <header class="case-head">
+        <p class="discipline">Creative development</p>
+        <h2 id="campo-visivo-title">Campo Visivo</h2>
+        <p class="metadata">Independent motion studies · Local WebGL implementation · November 2026</p>
+      </header>
+      <div class="case-body">
+        <figure>
+          <img src="assets/work/campo.webp" width="1200" height="750" loading="lazy" decoding="async" alt="Caldera scene render with a suspended stack of thin metal rings rising above a circular plinth.">
+          <figcaption>Caldera, the passage. Render from the local implementation, with staging inspired by Igloo.</figcaption>
+        </figure>
+        <div class="prose">
+          <p>I built four interactive studies to understand what makes a camera move feel deliberate. In Caldera, a set of rings separates as the viewer approaches an opening. Scrolling backwards restores the same composition.</p>
+          <p>Each scene shares a single timeline across native controls for scroll, playback and direct seeking. Chapter links land at fixed positions, and visitors can inspect a scene through stills when 3D rendering is unavailable.</p>
+          <details>
+            <summary>Scenes and visual references</summary>
+            <p>Caldera studies the staging of Igloo. Meridiana follows the visual rhythm of Waabi. Abisso takes its cue from Cyera’s Secure the Unknown experience, and Atlante from Shopify Retail. I reconstructed the geometry, camera paths and scene artwork for these studies.</p>
+            <p>The image is a render from my local Caldera implementation. The four studies are independent exercises. The reference companies are credited for visual inspiration and had no commissioning role in this work.</p>
+          </details>
+          <div class="actions">
+            <a class="source" href="assets/work/campo.webp">Inspect the Caldera scene <span aria-hidden="true">↗</span></a>
+            <a href="index.html#campo-visivo">Return to this monitor</a>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article id="research-lab" class="case" aria-labelledby="research-lab-title">
+      <header class="case-head">
+        <p class="discipline">Research engineering</p>
+        <h2 id="research-lab-title">Replaying the order book</h2>
+        <p class="metadata">Independent thesis continuation · Offline RO-01 release · November 2026</p>
+      </header>
+      <div class="case-body">
+        <figure>
+          <img src="assets/work/replay.webp" width="1200" height="750" loading="lazy" decoding="async" alt="Cash ledger with four states, from 1.000 BTC initially to 0.979 after buying an option, 0.978 after selling a future and 0.976 at expiry.">
+          <figcaption>The synthetic account’s final balance of 0.976 BTC reconciles exactly to the independently calculated amount.</figcaption>
+        </figure>
+        <div class="prose">
+          <p>A simulated trade is only useful for research if I can show what information was available when the decision was made. I built an event-driven Python foundation that replays a level-two order book and reconciles each change in a simulated account.</p>
+          <p>In the public fixture the decision occurs at 1,002 ms. An event received at 1,005 ms is excluded. Four journal records recover the exact account state after settlement, and the final balance equals the hand calculation.</p>
+          <details>
+            <summary>Engineering checks and research limits</summary>
+            <p>The public release includes 59 original tests and five additional demo checks covering bounded engineering scenarios, with JSONL recovery, artificial book data and exact option and futures accounting. The example uses fixed synthetic inputs.</p>
+            <p>The wider research explored SQLite recovery and recurrent prototypes separately. A continuity exercise preserved state across 130 observations and 17 recovery segments. A longer synthetic exercise missed its CPU budget. Economic validation and the assessment of trading performance remain open.</p>
+          </details>
+          <div class="actions">
+            <a class="source" href="https://github.com/subbace/real-options-infrastructure-demo">Reproduce the order-book replay <span aria-hidden="true">↗</span></a>
+            <a href="index.html#research-lab">Return to this monitor</a>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article id="intervallo" class="case" aria-labelledby="intervallo-title">
+      <header class="case-head">
+        <p class="discipline">Narrative and art direction</p>
+        <h2 id="intervallo-title">L’Intervallo</h2>
+        <p class="metadata">Original manhwa · Chapter-four reading draft · October 2026</p>
+      </header>
+      <div class="case-body">
+        <figure>
+          <img src="assets/work/intervallo.webp" width="1200" height="750" loading="lazy" decoding="async" alt="Wide illustrated panorama of the gold-lit archive interior in chapter four of L’Intervallo.">
+          <figcaption>Original panoramic illustration from Prima delle domande. The reading draft rotates this image within a vertical scroll.</figcaption>
+        </figure>
+        <div class="prose">
+          <p>A vertical comic gives a pause a physical length. For the fourth chapter, Prima delle domande, I directed the transition from small, successive actions to one continuous transformation and a panorama the reader encounters while scrolling.</p>
+          <p>The chapter’s reading draft sequences 66 shots, with 38 proposed spoken lines and 28 frames free of dialogue or narration. The camera choices, balloon placement and silence determine when the reader receives each piece of information.</p>
+          <details>
+            <summary>Authorship and development status</summary>
+            <p>My contribution covers concept, story direction, adaptation and visual selection. The artwork was produced with AI assistance, then selected, composed and sequenced for the reading draft. Ten selected source illustrations underpin the chapter’s panels.</p>
+            <p>Six arcs and 114 chapters exist in draft adaptation. The excerpt is from chapter four’s proposed reading version. Finished publication and distribution are separate stages.</p>
+          </details>
+          <div class="actions">
+            <a class="source" href="assets/work/intervallo.webp">Inspect the chapter-four panorama <span aria-hidden="true">↗</span></a>
+            <a href="index.html#intervallo">Return to this monitor</a>
+          </div>
+        </div>
+      </div>
+    </article>
+  </main>
+  <footer>
+    <div class="container footer-inner">
+      <p>Subba Cecchetto</p>
+      <nav aria-label="Contact and documents"><a href="mailto:subba.cecchetto12@gmail.com">Email</a><a href="https://www.linkedin.com/in/subba-cecchetto-a72780216">LinkedIn</a><a href="Subba_Cecchetto_Portfolio.pdf">Portfolio PDF</a><a href="#work">Back to top ↑</a></nav>
+    </div>
+  </footer>
+</body>
+</html>
