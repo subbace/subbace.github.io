@@ -1,4 +1,4 @@
-/* Classic script. create(canvas, imageURLs) returns update(chapter, progress) and dispose(). */
+/* create(canvas, imageURLs, initialChapter?) returns update(chapter, progress) and dispose(). */
 (function () {
   "use strict";
 
@@ -87,11 +87,19 @@
     return x * x * (3 - 2 * x);
   }
 
-  function create(canvas, paths) {
+  function create(canvas, paths, initialChapter = 0) {
     let active = true;
-    let index = 0;
-    let phase = 0;
+    function chapter(value) {
+      return Math.max(0, Math.min(paths.length - 1, Math.trunc(Number(value) || 0)));
+    }
+    let index = chapter(initialChapter);
+    let swipe = 1;
     let frame = 0;
+    let idle = 0;
+    let lastIndex = -1;
+    let lastSwipe = NaN;
+    let sizeDirty = true;
+    let width = 0, height = 0;
     let gl, program, buffer, uniforms, corner, maxTexture, observer;
     const images = paths.map(() => ({}));
     const segments = 48;
@@ -101,21 +109,53 @@
       if (active && program && !frame) frame = requestAnimationFrame(draw);
     }
 
+    // Warm at most one neighbour per idle task. The next swipe can bind an
+    // existing texture in its first paint instead of uploading the artwork then.
+    function warmNeighbour() {
+      if (!active || !program || idle) return;
+      const neighbour = [images[index + 1], images[index - 1]].find(entry =>
+        entry && entry.ready && !entry.texture && !entry.textureFailed
+      );
+      if (!neighbour) return;
+      const warm = () => {
+        idle = 0;
+        if (!active || !program) return;
+        if (neighbour === images[index + 1] || neighbour === images[index - 1]) textureFor(neighbour);
+        warmNeighbour();
+      };
+      idle = window.requestIdleCallback ? window.requestIdleCallback(warm, {timeout: 300}) : setTimeout(warm, 32);
+    }
+
+    function cancelWarm() {
+      if (idle) {
+        if (window.cancelIdleCallback) window.cancelIdleCallback(idle);
+        else clearTimeout(idle);
+      }
+      idle = 0;
+    }
+
     function load(i) {
       const entry = images[i];
-      if (!entry || entry.image || entry.failed) return;
+      if (!entry || entry.image) return;
       const image = new Image();
       entry.image = image;
       image.decoding = "async";
-      image.onerror = () => { entry.failed = true; if (i === index) schedule(); };
-      image.onload = () => { if (i === index) schedule(); };
+      function ready() {
+        if (!active || !image.naturalWidth) return;
+        entry.ready = true;
+        if (i === index) schedule();
+        else warmNeighbour();
+      }
+      image.onload = () => {
+        if (image.decode) image.decode().then(ready, ready);
+        else ready();
+      };
       image.src = paths[i];
     }
 
     function textureFor(entry) {
-      if (entry.texture || entry.failed) return entry.texture;
+      if (!entry.ready || entry.texture || entry.textureFailed) return entry.texture;
       const image = entry.image;
-      if (!image || !image.complete || !image.naturalWidth) return null;
       const texture = gl.createTexture();
       try {
         let source = image;
@@ -136,9 +176,31 @@
         entry.texture = texture;
       } catch (_) {
         gl.deleteTexture(texture);
-        entry.failed = true;
+        entry.textureFailed = true;
       }
       return entry.texture;
+    }
+
+    function sizeChanged() {
+      sizeDirty = true;
+      schedule();
+    }
+
+    function resize() {
+      sizeDirty = false;
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      if (!w || !h) { width = height = 0; return; }
+      const density = Math.min(window.devicePixelRatio || 1, 1.5, 2048 / Math.max(w, h));
+      const nextWidth = Math.max(1, Math.round(w * density)), nextHeight = Math.max(1, Math.round(h * density));
+      if (width === nextWidth && height === nextHeight) return;
+      width = nextWidth;
+      height = nextHeight;
+      if (canvas.width !== width) canvas.width = width;
+      if (canvas.height !== height) canvas.height = height;
+      gl.viewport(0, 0, width, height);
+      gl.uniform1f(uniforms.viewportRatio, w / h);
+      gl.uniform1f(uniforms.feather, Math.min(0.009, 1.4 / Math.min(width / 1.77778, height)));
+      lastIndex = -1;
     }
 
     function draw() {
@@ -146,29 +208,21 @@
       if (!active || !program || gl.isContextLost()) return;
       const entry = images[index];
       const texture = entry && textureFor(entry);
-      if (!texture) { canvas.hidden = true; return; }
-      canvas.hidden = false;
-      const w = canvas.clientWidth, h = canvas.clientHeight;
-      if (!w || !h) return;
-      const density = Math.min(window.devicePixelRatio || 1, 2, 2048 / Math.max(w, h));
-      const width = Math.max(1, Math.round(w * density)), height = Math.max(1, Math.round(h * density));
-      if (canvas.width !== width || canvas.height !== height) {
-        canvas.width = width;
-        canvas.height = height;
+      if (!texture) { canvas.hidden = true; lastIndex = -1; return; }
+      if (canvas.hidden) {
+        canvas.hidden = false;
+        sizeDirty = true;
       }
-      gl.viewport(0, 0, width, height);
-      gl.clearColor(0, 0, 0, 0);
+      if (sizeDirty || !width) resize();
+      if (!width || (lastIndex === index && lastSwipe === swipe)) return;
       gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.useProgram(program);
-      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-      gl.enableVertexAttribArray(corner);
-      gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
       gl.bindTexture(gl.TEXTURE_2D, texture);
-      gl.uniform1f(uniforms.viewportRatio, w / h);
-      gl.uniform1f(uniforms.imageRatio, entry.image.naturalWidth / entry.image.naturalHeight);
-      gl.uniform1f(uniforms.feather, Math.min(0.009, 1.4 / Math.min(width / 1.77778, height)));
-      gl.uniform1f(uniforms.swipe, 1 - ease(phase / 0.16) - ease((phase - 0.8) / 0.2));
+      if (lastIndex !== index) gl.uniform1f(uniforms.imageRatio, entry.image.naturalWidth / entry.image.naturalHeight);
+      gl.uniform1f(uniforms.swipe, swipe);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, (segments + 1) * 2);
+      lastIndex = index;
+      lastSwipe = swipe;
+      warmNeighbour();
     }
 
     function setup() {
@@ -180,6 +234,10 @@
         gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
         gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(points), gl.STATIC_DRAW);
         corner = gl.getAttribLocation(program, "corner");
+        gl.useProgram(program);
+        gl.enableVertexAttribArray(corner);
+        gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
+        gl.clearColor(0, 0, 0, 0);
         uniforms = {};
         ["viewportRatio", "imageRatio", "feather", "swipe"].forEach(name => {
           uniforms[name] = gl.getUniformLocation(program, name);
@@ -187,6 +245,8 @@
         maxTexture = Math.min(2048, gl.getParameter(gl.MAX_TEXTURE_SIZE));
         load(index);
         load(index + 1);
+        load(index - 1);
+        warmNeighbour();
         schedule();
       } catch (_) {
         if (program) gl.deleteProgram(program);
@@ -197,36 +257,53 @@
 
     function lost(event) {
       event.preventDefault();
+      cancelAnimationFrame(frame);
+      frame = 0;
+      cancelWarm();
       canvas.hidden = true;
       program = null;
-      images.forEach(entry => { entry.texture = null; });
+      buffer = null;
+      width = height = 0;
+      lastIndex = -1;
+      sizeDirty = true;
+      images.forEach(entry => { entry.texture = null; entry.textureFailed = false; });
     }
 
     function update(nextIndex, nextPhase) {
       if (!active || !images.length) return;
-      const target = Math.min(images.length - 1, Math.max(0, Math.trunc(Number(nextIndex) || 0)));
+      const target = chapter(nextIndex);
       const progress = Math.min(1, Math.max(0, Number(nextPhase) || 0));
-      if (target === index && progress === phase) return;
+      const nextSwipe = 1 - ease(progress / 0.16) - ease((progress - 0.8) / 0.2);
+      if (target === index && nextSwipe === swipe && !sizeDirty && width) return;
+      const changed = index !== target;
       index = target;
-      phase = progress;
+      swipe = nextSwipe;
       if (!program) return;
-      load(index);
-      load(index - 1);
-      load(index + 1);
-      schedule();
+      if (changed) {
+        load(index);
+        load(index - 1);
+        load(index + 1);
+        warmNeighbour();
+      }
+      // The visitor's scroll driver already calls update in its animation
+      // frame. Present a ready image in that paint, including reverse jumps.
+      if (frame) { cancelAnimationFrame(frame); frame = 0; }
+      draw();
     }
 
     function dispose() {
       if (!active) return;
       active = false;
       cancelAnimationFrame(frame);
+      cancelWarm();
       if (observer) observer.disconnect();
-      window.removeEventListener("resize", schedule);
+      window.removeEventListener("resize", sizeChanged);
       canvas.removeEventListener("webglcontextlost", lost);
       canvas.removeEventListener("webglcontextrestored", setup);
       images.forEach(entry => {
         if (entry.image) entry.image.onload = entry.image.onerror = null;
         if (entry.texture) gl.deleteTexture(entry.texture);
+        entry.image = entry.texture = null;
       });
       if (buffer) gl.deleteBuffer(buffer);
       if (program) gl.deleteProgram(program);
@@ -234,16 +311,17 @@
     }
 
     try {
-      gl = canvas.getContext("webgl", {alpha:true, antialias:true, depth:false, stencil:false});
+      // The shader antialiases the bezel, so no multisampled drawing buffer is required.
+      gl = canvas.getContext("webgl", {alpha:true, antialias:false, depth:false, stencil:false, powerPreference:"low-power"});
     } catch (_) { /* The HTML project image remains available. */ }
     if (gl && images.length) {
       canvas.addEventListener("webglcontextlost", lost);
       canvas.addEventListener("webglcontextrestored", setup);
       if (window.ResizeObserver) {
-        observer = new ResizeObserver(schedule);
+        observer = new ResizeObserver(sizeChanged);
         observer.observe(canvas);
       }
-      window.addEventListener("resize", schedule);
+      window.addEventListener("resize", sizeChanged);
       setup();
     }
     return {update, dispose};

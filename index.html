@@ -7,8 +7,10 @@
   <meta name="description" content="Explore Subba Cecchetto’s work in quantitative finance, research software, interactive design and visual storytelling. Six selected projects, professional background and contact.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/film/entrance.webp" as="image">
-  <link rel="stylesheet" href="styles.css">
-  <script defer src="monitor.js"></script><script defer src="site.js"></script>
+  <link rel="stylesheet" href="styles.css?frames=1">
+  <script defer src="assets/film/scroll/manifest.js"></script>
+  <script defer src="frames.js"></script>
+  <script defer src="monitor.js?frames=1"></script><script defer src="site.js?frames=1"></script>
 </head>
 <body>
   <a class="skip" href="#work">Skip to selected work</a>
@@ -24,6 +26,7 @@
           <div class="film-layer">
             <img class="entrance-still" src="assets/film/entrance.webp" alt="" fetchpriority="high" decoding="async">
             <video class="film" playsinline muted preload="none" disablepictureinpicture tabindex="-1"></video>
+            <canvas class="film-frames" hidden></canvas>
           </div>
           <div class="film-shade"></div>
         </div>

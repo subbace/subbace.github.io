@@ -10,9 +10,10 @@ Serve this directory over HTTP for the WebGL curved monitors. For example, run `
 
 - `index.html` contains the home, chapter metadata and recruiter information. Each chapter’s HTML summary supplies the projected monitor and its case link.
 - `cases.html` contains the project evidence, scope, limitations and external demo links.
-- `site.js` ties the scroll position to the silent film, monitor transitions, project reads and the return to the entrance. Each of the six gestures has a four-second slot following the four-second descent.
+- `site.js` maps native scroll to the displayed frame. After the four-second descent each gesture occupies a four-second slot. The monitor enters during poses 17–26 of the gesture, alongside the sideways motion of the hand. Links to chapters jump directly to their reading pose.
+- `frames.js` draws the scene from the image sheets under `assets/film/scroll/`. The manifest maps 800 positions to 158 distinct images. A small preview covers the complete sequence while the nearby mobile or desktop sheets load. Direction changes and the return trip reuse the same images.
 - `monitor.js` renders the curved surfaces with WebGL. Each has an HTML image fallback.
-- `assets/film/` contains the desktop and mobile video plates and two still images. The website composites the six project images from `assets/work/` over the video during the gallery.
+- `assets/film/` also contains the desktop and mobile MP4s for browsers that cannot draw the image sequence, and two stills. The gallery uses the six project images in `assets/work/`.
 - `Subba_Cecchetto_Portfolio.pdf` is the established professional portfolio in English. Local font distributions and SIL Open Font License texts are in `assets/fonts/`.
 
 ## Public research demos
