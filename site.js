@@ -364,7 +364,15 @@
     hand.preload();
     const initial=Math.max(0,works.findIndex(work=>work.id===hash()));
     if(active<0) glassImage.src=works[initial].image;
-    prepareMonitor(initial);
+    if (!nativeTouch.matches) {
+      const portal=document.getElementById('entry-portal');
+      if (portal && !portal.hidden) {
+        window.addEventListener('portfolio:entrance-revealed',()=>{
+          // Give the portal time to release its WebGL context before compiling the monitor.
+          window.setTimeout(()=>{if(!document.hidden) prepareMonitor(initial)},100);
+        },{once:true});
+      } else prepareMonitor(initial);
+    }
     window.PortfolioPlayback.select();
     if (!hash() && time<4) camera.preload();
   };

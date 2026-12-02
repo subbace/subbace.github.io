@@ -185,6 +185,7 @@
     window.removeEventListener('resize',align);
     for(const input of inputs) window.removeEventListener(input,clearPortal,true);
     reduced.removeEventListener?.('change',clearPortal);
+    window.dispatchEvent(new Event('portfolio:entrance-revealed'));
   }
   function release() { ready=true;align(); }
   function smooth(a,b,t){const n=Math.max(0,Math.min(1,(t-a)/(b-a)));return n*n*(3-2*n);}
