@@ -55,7 +55,10 @@
     return;
   }
   if (!window.createPortfolioCamera || !layer.querySelector('.locked-portrait')) return;
-  const camera=window.createPortfolioCamera(layer);
+  const touchCamera = nativeTouch.matches || navigator.maxTouchPoints > 1 && narrow.matches;
+  const refreshScene = () => { painted=-1;queue(); };
+  const mobileCamera = touchCamera ? window.createTouchCamera?.(layer,refreshScene) : null;
+  const camera = mobileCamera || window.createPortfolioCamera(layer);
   const hand=window.createPortfolioGesture(layer,()=>{painted=-1;queue()});
   document.documentElement.classList.add('cinema');
   chapterNav.hidden=false;
@@ -179,12 +182,12 @@
     if(display.hidden===isWork) display.hidden=!isWork;
     // Only the registered arm patch moves over the locked plate in the exhibition.
     const depth=t<4 ? t/4 : t<=28 ? 1 : clamp((32-t)/4);
-    camera.draw(depth);
     const framing=ramp(depth,0,1);
     if (narrow.matches) {
       styleValue(layer,'--mobile-film-top',(framing*31.5).toFixed(2)+'%');
       styleValue(layer,'--mobile-film-height',(64-framing*16).toFixed(2)+'%');
     } else styleValue(layer,'--art-left',(16+framing*17).toFixed(2)+'%');
+    camera.draw(depth);
     if (isWork) updateProject(spot,t-4-spot*4);
     if (newStep!==step) {
       step=newStep;
@@ -200,24 +203,35 @@
     const href=last?'#entrance':'#'+stages[Math.min(step+1,7)].id;
     if (travel.getAttribute('href')!==href) travel.setAttribute('href',href);
   }
+  function followTouchJourney(from, to, elapsed) {
+    // A fling can move the native scroll position across an entire shot in a
+    // single event. Carry the image through that shot before catching up.
+    const reverse = to < from;
+    const intervals = reverse ? [[28,32],[0,4]] : [[0,4],[28,32]];
+    for (const [low,high] of intervals) {
+      if (Math.min(from,to)>=high || Math.max(from,to)<=low) continue;
+      const start = clamp(from,low,high);
+      if (mobileCamera.pending) {
+        mobileCamera.preload();
+        return start;
+      }
+      const limit = elapsed * .0052;
+      return reverse ? Math.max(to,low,start-limit) : Math.min(to,high,start+limit);
+    }
+    return null;
+  }
   function render(now=performance.now()) {
     frame=0;
     goal=clamp((window.scrollY-trackTop)/range)*32;
-    if (!jump && hand.pending && goal>=4 && goal<28) {
-      // On a cold connection keep both elements at the same pose until the
-      // small, reusable hand sequence is decoded. Completion schedules a paint.
-      playhead=clamp(playhead,4,27.999);
-      if (painted!==playhead) {updateScene(playhead);painted=playhead}
-      lastTick=0;
-      return;
-    }
     const dt=lastTick ? clamp(now-lastTick,1,50) : 16;
     const distance=goal-playhead;
     // Smooth wheel notches. A navigation link or scrollbar jump reaches its destination directly.
     const touch=nativeTouch.matches;
     const fillRefreshGap=touch && window.PortfolioPlayback.hz>=90 && time>=4 && time<28;
     const inGallery = goal >= 4 && goal < 28;
-    if (jump || Math.abs(distance)>6 || Math.abs(distance)<.004) playhead=goal;
+    const journey = mobileCamera && !jump && Math.abs(distance)>=.004 ? followTouchJourney(playhead,goal,dt) : null;
+    if (journey !== null) playhead=journey;
+    else if (jump || Math.abs(distance)>6 || Math.abs(distance)<.004) playhead=goal;
     else {
       const directTouch = touch && !sparseTouch && !fillRefreshGap;
       const remainder = directTouch ? 0 : Math.min((touch?3:6)/25,Math.abs(distance)*Math.exp(-dt/(fillRefreshGap?12:touch?20:32)));
@@ -226,10 +240,15 @@
       // always use this same clock, including when direction reverses mid-swipe.
       playhead += Math.sign(distance)*(inGallery ? Math.min(advance,dt*.0068) : advance);
     }
+    // Wait at the gallery boundary on cold loads, after completing the approach.
+    // Bound the wait by the same decoder result used by the hand renderer.
+    const waitingForHand = !jump && hand.pending && playhead>=4 && playhead<28;
+    if (waitingForHand) playhead = distance>=0 ? 4 : 27.999;
+    const waitingForTravel = journey !== null && mobileCamera.pending;
     jump=false;
     if (playhead!==painted) { updateScene(playhead); painted=playhead; }
     syncReplayWheel();
-    if (Math.abs(goal-playhead)>.0001) { lastTick=now; queue(); }
+    if (!waitingForHand && !waitingForTravel && Math.abs(goal-playhead)>.0001) { lastTick=now; queue(); }
     else lastTick=0;
   }
   function queue() {if (!frame) frame=requestAnimationFrame(render)}
@@ -345,6 +364,13 @@
     window.PortfolioPlayback.select();
     if (!hash() && time<4) camera.preload();
   };
+  if (!hash()) {
+    const poster=layer.querySelector('.entrance-still');
+    Promise.allSettled([poster.decode(), mobileCamera?.preload()]).then(()=>{
+      document.documentElement.dataset.entranceReady='true';
+      window.dispatchEvent(new Event('portfolio:entrance-ready'));
+    });
+  }
   if ('requestIdleCallback' in window) window.requestIdleCallback(warmMonitor,{timeout:1500});
   else window.setTimeout(warmMonitor,350);
   measure();
