@@ -14,6 +14,7 @@ window.createPortfolioCamera = function createPortfolioCamera(layer) {
     for (const img of [well,portrait]) img.sizes='3840px';
   }
   let clip = null, depth = 0, direction = 1, speed = 1;
+  let endpoint;
   let lastInput = 0, stopTimer = 0, pendingPlay = false, inTransit = false;
   let lastSeek = -Infinity;
 
@@ -39,9 +40,12 @@ window.createPortfolioCamera = function createPortfolioCamera(layer) {
     const video=clip;
     if (!inTransit || !video || !Number.isFinite(video.duration) || failed.has(video)) return;
     const end=Math.max(0,video.duration-1/(Number(video.dataset.fps)||25));
-    const target=end*(video===arrival ? depth : 1-depth);
+    const position=depth*Math.min(end,endpoint??end);
+    const target=video===arrival ? position : end-position;
     const error=target-video.currentTime;
     const now=performance.now();
+    // Let the gallery own the lateral motion that follows the cut.
+    settle ||= endpoint!==undefined && depth>.92 && direction>0;
     if (settle && !video.paused) video.pause();
     const tolerance=settle ? .55/(Number(video.dataset.fps)||25) : .24;
     if (!video.seeking && Math.abs(error)>tolerance && (settle || now-lastSeek>80)) {
@@ -87,7 +91,7 @@ window.createPortfolioCamera = function createPortfolioCamera(layer) {
   repairStill(portrait,'portrait');
   repairStill(well,'entrance');
 
-  function draw(next) {
+  function draw(next, nextEndpoint) {
     const now=performance.now();
     const change=next-depth;
     if (next<=0 || next>=1) {
@@ -113,6 +117,7 @@ window.createPortfolioCamera = function createPortfolioCamera(layer) {
       lastSeek=-Infinity;
     }
     depth=next;
+    endpoint=nextEndpoint;
     inTransit=true;
     layer.dataset.shot='travel';
     lastInput=now;

@@ -90,7 +90,7 @@ window.createTouchCamera = function createTouchCamera(layer, refresh) {
     screen.dataset.frame=variant.indices[index];
     screen.dataset.quality=variant===detail?'detail':'preview';
   }
-  function draw(depth) {
+  function draw(depth, lastSecond) {
     poster.hidden=false;
     const difference = depth-previousDepth;
     if (difference) direction=Math.sign(difference);
@@ -109,7 +109,9 @@ window.createTouchCamera = function createTouchCamera(layer, refresh) {
       screen.hidden=true;
       return;
     }
-    const frame = Math.round(depth*(poses.frames-1));
+    const end = lastSecond===undefined ? poses.frames-1 :
+      poses.sourceFrames.findIndex(frame=>frame>=poses.sourceFrames[0]+Math.round(lastSecond*25));
+    const frame = Math.round(depth*end);
     const detailIndex = keepDetail(frame);
     const detailed = detailCache.get(detailIndex)?.image;
     if (detailed) paint(detail.sheets[detailIndex],detailed,frame,detail);

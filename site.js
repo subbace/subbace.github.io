@@ -27,6 +27,9 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const narrow = matchMedia('(max-width:760px), (max-width:1100px) and (max-aspect-ratio:1/1)');
   const nativeTouch = matchMedia('(pointer:coarse)');
+  const swipeDuration = 1.02;
+  // The cut joins the camera approach to pose 0 of the registered swipe.
+  const approachSeconds = (209-98)/25;
   const retinaArt=window.innerWidth*(window.devicePixelRatio || 1)>2150 || window.PortfolioPlayback?.requestUHD;
   const works = Array.from(document.querySelectorAll('.work-list li'), item => ({
     id: item.id, image: retinaArt ? item.dataset.image.replace('work/','work/retina/') : item.dataset.image,
@@ -135,22 +138,18 @@
       title.textContent=work.title;
       description.textContent=work.description;
       caseLink.href=work.href;
-      glassImage.src=work.image;
+      if(glassImage.getAttribute('src')!==work.image) glassImage.src=work.image;
       prepareMonitor(index);
       monitor?.update(index,.5);
       showExhibit(true);
     }
-    // The camera arrives with the arm extended. Draw back once to start the first
-    // swipe. At subsequent chapter boundaries the preceding recovery has already done this.
-    const start = index === 0 ? 0.52 : 0;
-    const entering=clamp((elapsed-start)/1.02);
+    const entering=clamp(elapsed/swipeDuration);
     const recovery=ramp(elapsed,3.18,4);
-    const handPhase=elapsed<start ? 1-ramp(elapsed,0,start) :
-      index<works.length-1 && elapsed>=3.18 ? 1-recovery : entering;
+    const handPhase=index<works.length-1 && elapsed>=3.18 ? 1-recovery : entering;
     const travelFraction=hand.draw(handPhase);
-    const arrival=elapsed<start ? 0 : entering<1 ? travelFraction : 1;
+    const arrival=entering<1 ? travelFraction : 1;
     const leave=index===works.length-1 ? ramp(elapsed,3.54,4) : recovery;
-    const opacity=Math.min(ramp(arrival,0,.40),1-leave);
+    const opacity=Math.min(ramp(entering,0,.32)*(.64+.36*ramp(arrival,0,.40)),1-leave);
     const x=(1-arrival)*43-leave*22;
     const turn=(1-arrival)*-10+leave*7;
     styleValue(glass,'opacity',opacity.toFixed(3));
@@ -187,7 +186,7 @@
       styleValue(layer,'--mobile-film-top',(framing*31.5).toFixed(2)+'%');
       styleValue(layer,'--mobile-film-height',(64-framing*16).toFixed(2)+'%');
     } else styleValue(layer,'--art-left',(16+framing*17).toFixed(2)+'%');
-    camera.draw(depth);
+    camera.draw(depth,t<4 ? approachSeconds : undefined);
     if (isWork) updateProject(spot,t-4-spot*4);
     if (newStep!==step) {
       step=newStep;
@@ -207,7 +206,7 @@
     // A fling can move the native scroll position across an entire shot in a
     // single event. Carry the image through that shot before catching up.
     const reverse = to < from;
-    const intervals = reverse ? [[28,32],[0,4]] : [[0,4],[28,32]];
+    const intervals = reverse ? [[28,32],[0,4]] : [[0,4+swipeDuration+.28],[28,32]];
     for (const [low,high] of intervals) {
       if (Math.min(from,to)>=high || Math.max(from,to)<=low) continue;
       const start = clamp(from,low,high);
@@ -243,7 +242,10 @@
     // Wait at the gallery boundary on cold loads, after completing the approach.
     // Bound the wait by the same decoder result used by the hand renderer.
     const waitingForHand = !jump && hand.pending && playhead>=4 && playhead<28;
-    if (waitingForHand) playhead = distance>=0 ? 4 : 27.999;
+    if (waitingForHand) {
+      hand.preload();
+      playhead=distance>=0 ? 3.999 : 28;
+    }
     const waitingForTravel = journey !== null && mobileCamera.pending;
     jump=false;
     if (playhead!==painted) { updateScene(playhead); painted=playhead; }
@@ -360,7 +362,9 @@
   });
   const warmMonitor=()=>{
     hand.preload();
-    prepareMonitor(Math.max(0,works.findIndex(work=>work.id===hash())));
+    const initial=Math.max(0,works.findIndex(work=>work.id===hash()));
+    if(active<0) glassImage.src=works[initial].image;
+    prepareMonitor(initial);
     window.PortfolioPlayback.select();
     if (!hash() && time<4) camera.preload();
   };
